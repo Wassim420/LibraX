@@ -1,0 +1,49 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Digital Library{% endblock %}
+
+{% block content %}
+{% if continue_reading %}
+<h3 class="mb-16">Continue Reading</h3>
+<div class="books-grid mb-24">
+  {% for session in continue_reading %}
+  <div class="book-card">
+    <div class="book-card-spine" style="background: var(--accent-green);"></div>
+    <div class="book-card-body">
+      <div class="book-accession">READING-{{ session.id }}</div>
+      <h3 class="book-title">{{ session.digital_book.book.title }}</h3>
+      <div style="background:var(--bg-tertiary);height:4px;margin-top:12px;position:relative;overflow:hidden;">
+        <div style="background:var(--accent-gold);height:100%;width:{{ session.progress_percent }}%;"></div>
+      </div>
+      <div class="metadata mt-8">{{ session.progress_percent }}% complete</div>
+      <div class="book-footer">
+        <a class="book-read-link" href="{% url 'elibrary:read' book_id=session.digital_book.book.pk %}">Resume Reading &#8594;</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h3 class="mb-16">Available eBooks</h3>
+<div class="books-grid">
+  {% for book in digital_books %}
+  <div class="book-card">
+    <div class="book-card-spine"></div>
+    <div class="book-card-body">
+      <div class="book-accession">DIG-{{ book.id }}</div>
+      <h3 class="book-title">{{ book.title }}</h3>
+      <p class="book-author">{{ book.authors_display|default:"Unknown" }}</p>
+      <div class="book-footer">
+        <span class="book-tag">{{ book.digital_book.file_format|upper }}</span>
+        <a class="book-read-link" href="{% url 'catalog:book_detail' slug=book.slug %}">View Record &#8594;</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="empty-state" style="grid-column:1/-1;">
+    <h3>No eBooks available yet</h3>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

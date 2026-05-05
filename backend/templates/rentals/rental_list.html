@@ -1,0 +1,87 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Manage Rentals{% endblock %}
+{% block page_subtitle %}{{ active_count }} active, {{ overdue_count }} overdue, {{ pending_count }} pending{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-16">
+  <div class="d-flex gap-8">
+    <a href="{% url 'rentals:list' %}" class="btn btn-sm {% if not request.GET.status %}btn-primary{% else %}btn-secondary{% endif %}">All</a>
+    <a href="?status=pending" class="btn btn-sm {% if request.GET.status == 'pending' %}btn-primary{% else %}btn-secondary{% endif %}">Pending ({{ pending_count }})</a>
+    <a href="?status=active" class="btn btn-sm {% if request.GET.status == 'active' %}btn-primary{% else %}btn-secondary{% endif %}">Active ({{ active_count }})</a>
+    <a href="?status=overdue" class="btn btn-sm {% if request.GET.status == 'overdue' %}btn-primary{% else %}btn-secondary{% endif %}">Overdue ({{ overdue_count }})</a>
+  </div>
+  <a href="{% url 'rentals:create' %}" class="btn btn-primary">+ Issue New Rental</a>
+</div>
+
+<div class="card">
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Member</th>
+          <th>Book</th>
+          <th>Branch</th>
+          <th>Issued</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Fine</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rental in rentals %}
+        <tr>
+          <td class="text-muted">{{ rental.pk }}</td>
+          <td>
+            <div class="fw-600">{{ rental.member.get_full_name }}</div>
+            <div class="text-xs text-muted">{{ rental.member.library_id }}</div>
+          </td>
+          <td>
+            <div>{{ rental.book_copy.book.title|truncatechars:30 }}</div>
+            <div class="text-xs text-muted">{{ rental.book_copy.barcode }}</div>
+          </td>
+          <td>{{ rental.book_copy.branch.code }}</td>
+          <td>{{ rental.rental_date|date:"M d" }}</td>
+          <td>{{ rental.due_date|date:"M d, Y" }}</td>
+          <td>
+            <span class="badge {% if rental.status == 'active' %}badge-success{% elif rental.status == 'overdue' %}badge-danger{% elif rental.status == 'pending' %}badge-warning{% elif rental.status == 'returned' %}badge-neutral{% else %}badge-info{% endif %}">
+              {{ rental.get_status_display }}
+            </span>
+          </td>
+          <td>
+            {% if rental.fine_amount > 0 %}
+              <span style="color:var(--danger);font-weight:600;">{{ rental.fine_amount }} MAD</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-8">
+              <a href="{% url 'rentals:detail' pk=rental.pk %}" class="btn btn-sm btn-secondary">View</a>
+              {% if rental.status == 'pending' %}
+              <a href="{% url 'rentals:approve' pk=rental.pk %}" class="btn btn-sm btn-success">Approve</a>
+              {% elif rental.status == 'active' or rental.status == 'overdue' %}
+              <a href="{% url 'rentals:return' pk=rental.pk %}" class="btn btn-sm btn-primary">Return</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="9" class="text-center text-muted" style="padding:32px;">No rentals found</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if rentals.has_other_pages %}
+<div class="pagination">
+  {% if rentals.has_previous %}<a href="?page={{ rentals.previous_page_number }}">&laquo;</a>{% endif %}
+  {% for num in rentals.paginator.page_range %}
+    {% if num == rentals.number %}<span class="current">{{ num }}</span>
+    {% elif num > rentals.number|add:'-3' and num < rentals.number|add:'3' %}<a href="?page={{ num }}">{{ num }}</a>{% endif %}
+  {% endfor %}
+  {% if rentals.has_next %}<a href="?page={{ rentals.next_page_number }}">&raquo;</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

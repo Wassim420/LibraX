@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About — Aetheria{% endblock %}
+
+{% block body %}
+<div class="public-layout">
+  <nav class="public-nav">
+    <a href="{% url 'public:home' %}" class="logo">
+      <div class="logo-icon" style="width:32px;height:32px;">
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;">
+          <path d="M4 4h7v13H4zM13 4h7v13h-7zM4 19h16v1H4z" fill="white" />
+        </svg>
+      </div>
+      Aetheria
+    </a>
+    <div class="nav-links">
+      <a href="{% url 'catalog:browse' %}">Catalog</a>
+      <a href="{% url 'memberships:plans' %}">Membership</a>
+      <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm">Login</a>
+    </div>
+  </nav>
+
+  <section class="section" style="max-width:800px;margin:0 auto;">
+    <h1 style="margin-bottom:16px;">About Aetheria</h1>
+    <p style="font-size:1.1rem;color:var(--text-secondary);line-height:1.8;margin-bottom:24px;">
+      Aetheria is a digital reading room dedicated to speculative fiction, literary fantasy, and novels of the
+      extraordinary — collected for the curious mind. </p>
+    <div class="grid-2 mt-24">
+      <div class="card p-24">
+        <h3 style="margin-bottom:8px;"> Physical Library</h3>
+        <p class="text-muted">Rent physical books from any of our branches with automated fine tracking and inter-branch
+          transfers.</p>
+      </div>
+      <div class="card p-24">
+        <h3 style="margin-bottom:8px;"> Digital Library</h3>
+        <p class="text-muted">Read ePub and PDF books online with progress tracking, bookmarks, and download quotas.</p>
+      </div>
+      <div class="card p-24">
+        <h3 style="margin-bottom:8px;"> Membership Tiers</h3>
+        <p class="text-muted">Choose the plan that fits your reading habits — from Free browsing to Premium unlimited
+          access.</p>
+      </div>
+      <div class="card p-24">
+        <h3 style="margin-bottom:8px;"> Multi-Branch</h3>
+        <p class="text-muted">Multiple library branches under one system with inventory tracking and staff management.
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

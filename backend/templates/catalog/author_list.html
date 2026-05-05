@@ -1,0 +1,17 @@
+{% extends "dashboard/base.html" %}
+{% block page_title %}Authors{% endblock %}
+{% block content %}
+<div class="books-grid">
+  {% for author in authors %}
+  <a href="{% url 'catalog:author_detail' slug=author.slug %}" class="card" style="text-decoration:none;padding:24px;text-align:center;">
+    {% if author.photo %}
+    <img src="{{ author.photo.url }}" alt="{{ author.name }}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin:0 auto 12px;"/>
+    {% else %}
+    <div class="avatar" style="width:80px;height:80px;font-size:1.5rem;margin:0 auto 12px;">{{ author.name|first }}</div>
+    {% endif %}
+    <div class="fw-700">{{ author.name }}</div>
+    <div class="text-sm text-muted">{{ author.book_count_val }} book{{ author.book_count_val|pluralize }}</div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

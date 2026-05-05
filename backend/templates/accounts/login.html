@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Login — LibraX{% endblock %}
+
+{% block body %}
+<div class="auth-layout">
+  <div class="auth-card">
+    <div class="logo">
+      <div class="library-seal" style="width:42px;height:42px;font-size:1rem;">AE</div>
+      <span>Aetheria</span>
+    </div>
+    <h2>Welcome back</h2>
+    <p class="subtitle">Sign in to your account to continue</p>
+
+    {% if form.non_field_errors %}
+    <div class="alert alert-danger">
+      {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="id_username">Username</label>
+        {{ form.username }}
+        {% if form.username.errors %}<div class="form-error">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="id_password">Password</label>
+        {{ form.password }}
+        {% if form.password.errors %}<div class="form-error">{{ form.password.errors.0 }}</div>{% endif %}
+      </div>
+      <button type="submit" class="btn btn-primary w-full" style="margin-top:8px;">Sign In</button>
+    </form>
+
+    <p style="text-align:center;margin-top:24px;font-size:0.875rem;color:var(--text-muted);">
+      Don't have an account? <a href="{% url 'accounts:register' %}">Create one</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

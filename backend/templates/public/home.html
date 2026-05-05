@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Aetheria{% endblock %}
+
+{% block body %}
+<div class="public-layout">
+  <!-- Navigation -->
+  <nav class="public-nav">
+    <a href="{% url 'public:home' %}" class="logo">Ætheria</a>
+    <div class="nav-links">
+      <a href="{% url 'catalog:browse' %}">Catalog</a>
+      <a href="{% url 'branches:branch_list' %}">Branches</a>
+      <a href="{% url 'memberships:plans' %}">Membership</a>
+      {% if request.user.is_authenticated %}
+      <a href="{% url 'reports:dashboard' %}" class="btn btn-primary btn-sm">Dashboard</a>
+      {% else %}
+      <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-sm">Login</a>
+      <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Join the Archive</a>
+      {% endif %}
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><span class="toggle-icon"></span></button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <p class="library-overline" style="margin-bottom:1rem;">DIGITAL LIBRARY</p>
+    <h1>Ætheria</h1>
+    <p>Ætheria is a digital reading room dedicated to speculative fiction, literary fantasy, and novels of the
+      extraordinary — collected for the curious mind.</p>
+    <div class="hero-actions">
+      <a href="{% url 'catalog:browse' %}" class="btn btn-primary btn-lg">Browse the Archive</a>
+      {% if not request.user.is_authenticated %}
+      <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-lg">Sign In</a>
+      <a href="{% url 'accounts:register' %}" class="btn btn-outline btn-lg">Join Free</a>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- Featured Books -->
+  <section class="section" style="background: var(--bg-secondary);">
+    <div class="section-header">
+      <h2>Featured Books</h2>
+      <p>Handpicked selections from our curated collection</p>
+    </div>
+    <div class="catalog-grid" style="max-width:1100px;margin:0 auto;">
+      {% for book in featured_books %}
+      <a href="{% url 'catalog:book_detail' slug=book.slug %}" class="catalog-card">
+        <div class="catalog-cover">
+          {% if book.cover_image %}
+          <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" />
+          {% else %}
+          <div class="catalog-cover-placeholder"><span>{{ book.title|slice:":1" }}</span></div>
+          {% endif %}
+          <div class="catalog-badge">{{ book.get_format_type_display }}</div>
+        </div>
+        <div class="catalog-info">
+          <div class="catalog-title">{{ book.title }}</div>
+          <div class="catalog-author">{{ book.authors_display|default:"Unknown" }}</div>
+        </div>
+      </a>
+      {% empty %}
+      <div class="empty-state" style="grid-column: 1/-1;">
+        <h3>No books yet</h3>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Genres -->
+  {% if genres %}
+  <section class="section">
+    <div class="section-header">
+      <h2>Browse by Genre</h2>
+      <p>Find your next read by exploring our categories</p>
+    </div>
+    <div class="grid-4" style="max-width:1000px;margin:0 auto;">
+      {% for genre in genres %}
+      <a href="{% url 'catalog:browse' %}?genre={{ genre.id }}" class="card"
+        style="text-decoration:none;padding:24px;text-align:center;">
+        <div style="font-size:2rem;margin-bottom:8px;"></div>
+        <div class="fw-700">{{ genre.name }}</div>
+        <div class="text-muted text-sm">{{ genre.count }} book{{ genre.count|pluralize }}</div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- CTA -->
+  <section class="section" style="background: var(--bg-secondary); border-top: 1px solid var(--border-primary);">
+    <h2 style="text-align:center; margin-bottom: 0.5rem;">Join the Archive</h2>
+    <p style="text-align:center; color: var(--text-muted); margin-bottom:2rem;">Become a member to access the full
+      collection — physical and digital.</p>
+    <div style="text-align:center;">
+      <a href="{% url 'memberships:plans' %}" class="btn btn-primary btn-lg">View Membership Plans</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-grid" style="max-width:1200px;margin:0 auto;">
+      <div>
+        <h4>Aetheria</h4>
+        <p style="font-size:0.85rem;color:var(--text-muted);">A curated digital archive — physical and digital.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <a href="{% url 'catalog:browse' %}">Browse Catalog</a>
+        <a href="{% url 'branches:branch_list' %}">Our Branches</a>
+        <a href="{% url 'memberships:plans' %}">Membership Plans</a>
+      </div>
+      <div>
+        <h4>Account</h4>
+        <a href="{% url 'accounts:login' %}">Sign In</a>
+        <a href="{% url 'accounts:register' %}">Create Account</a>
+      </div>
+      <div>
+        <h4>Support</h4>
+        <a href="{% url 'public:about' %}">About Us</a>
+        <a href="#">Contact</a>
+        <a href="#">FAQ</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 Aetheria. All rights reserved.</p>
+    </div>
+  </footer>
+</div>
+{% endblock %}

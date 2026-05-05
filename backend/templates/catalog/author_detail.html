@@ -1,0 +1,25 @@
+{% extends "dashboard/base.html" %}
+{% block page_title %}{{ author.name }}{% endblock %}
+{% block page_subtitle %}{{ author.nationality }}{% endblock %}
+{% block content %}
+<div class="card mb-24">
+  <div class="card-body">
+    <p>{{ author.biography|default:"No biography available." }}</p>
+  </div>
+</div>
+<h3 class="mb-16">Books by {{ author.name }}</h3>
+<div class="books-grid">
+  {% for book in books %}
+  <a href="{% url 'catalog:book_detail' slug=book.slug %}" class="book-card" style="text-decoration:none;">
+    {% if book.cover_image %}
+    <img src="{{ book.cover_image.url }}" class="book-cover" alt="{{ book.title }}"/>
+    {% else %}
+    <div class="book-cover-placeholder"></div>
+    {% endif %}
+    <div class="book-info">
+      <div class="book-title">{{ book.title }}</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+<header class="library-masthead">
+  <div class="masthead-rule top"></div>
+  <div class="masthead-inner">
+    <div class="library-seal">Æ</div>
+    <div class="library-title-block">
+      <p class="library-overline">DIGITAL LIBRARY </p>
+      <a href="{% url 'public:home' %}" class="library-name">Ætheria</a>
+      <p class="library-subtitle">A Collection of literary Works and novels </p>
+    </div>
+
+    <div style="display: flex; gap: 1rem; align-items: center;">
+      {% if request.user.is_authenticated %}
+      <a href="{% url 'accounts:profile' %}" class="book-read-link" style="font-size: 1rem;">Profile</a>
+      <a href="{% url 'accounts:logout' %}" class="book-read-link"
+        style="font-size: 1rem; color: var(--text-muted);">Logout</a>
+      {% else %}
+      <a href="{% url 'accounts:login' %}" class="book-read-link" style="font-size: 1rem;">Login</a>
+      <a href="{% url 'accounts:register' %}" class="book-read-link" style="font-size: 1rem;">Join</a>
+      {% endif %}
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <span class="toggle-icon"></span>
+      </button>
+    </div>
+  </div>
+  <div class="masthead-rule bottom"></div>
+</header>
+
+<div class="layout" style="display: flex; flex-direction: row; position: relative;">
+  <aside class="library-sidebar">
+    <nav class="catalog-nav">
+      <div class="catalog-section-label">MAIN</div>
+      <ul class="catalog-list">
+        {% if request.is_staff_user or request.user.is_superuser %}
+        <a href="{% url 'reports:dashboard' %}"
+          class="catalog-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+          <span class="catalog-dot"></span>Dashboard
+        </a>
+        {% endif %}
+        <a href="{% url 'catalog:browse' %}" class="catalog-item {% if 'catalog' in request.path %}active{% endif %}">
+          <span class="catalog-dot"></span>Catalog
+        </a>
+        <a href="{% url 'elibrary:home' %}" class="catalog-item {% if 'elibrary' in request.path %}active{% endif %}">
+          <span class="catalog-dot"></span>eLibrary
+        </a>
+        <a href="{% url 'branches:branch_list' %}"
+          class="catalog-item {% if 'branches' in request.path %}active{% endif %}">
+          <span class="catalog-dot"></span>Branches
+        </a>
+      </ul>
+
+      {% if request.user.is_authenticated %}
+      <div class="sidebar-divider"></div>
+      <div class="catalog-section-label">MY LIBRARY</div>
+      <ul class="catalog-list">
+        <a href="{% url 'rentals:my_rentals' %}"
+          class="catalog-item {% if 'rentals/my' in request.path %}active{% endif %}">
+          <span class="catalog-dot"></span>My Rentals
+        </a>
+        <a href="{% url 'reservations:my_reservations' %}"
+          class="catalog-item {% if 'reservations/my' in request.path %}active{% endif %}">
+          <span class="catalog-dot"></span>Reservations
+        </a>
+        <a href="{% url 'memberships:my_membership' %}"
+          class="catalog-item {% if 'memberships/my' in request.path %}active{% endif %}">
+          <span class="catalog-dot"></span>Membership
+        </a>
+        <a href="{% url 'payments:my_payments' %}"
+          class="catalog-item {% if 'payments/my' in request.path %}active{% endif %}">
+          <span class="catalog-dot"></span>Payments
+        </a>
+      </ul>
+      {% endif %}
+
+      {% if request.is_staff_user or request.user.is_superuser %}
+      <div class="sidebar-divider"></div>
+      <div class="catalog-section-label">MANAGEMENT</div>
+      <ul class="catalog-list">
+        <a href="{% url 'rentals:list' %}"
+          class="catalog-item {% if request.resolver_match.url_name == 'list' and 'rentals' in request.path %}active{% endif %}">
+          <span class="catalog-dot"></span>Manage Rentals
+        </a>
+        <a href="{% url 'inventory:list' %}" class="catalog-item {% if 'inventory' in request.path %}active{% endif %}">
+          <span class="catalog-dot"></span>Inventory
+        </a>
+        <a href="{% url 'accounts:member_list' %}"
+          class="catalog-item {% if 'members' in request.path %}active{% endif %}">
+          <span class="catalog-dot"></span>Members
+        </a>
+        <a href="{% url 'reservations:admin_list' %}"
+          class="catalog-item {% if request.resolver_match.url_name == 'admin_list' and 'reservations' in request.path %}active{% endif %}">
+          <span class="catalog-dot"></span>Reservations Admin
+        </a>
+      </ul>
+      <div class="sidebar-divider"></div>
+      <div class="catalog-section-label">REPORTS</div>
+      <ul class="catalog-list">
+        <a href="{% url 'reports:rental_report' %}" class="catalog-item">
+          <span class="catalog-dot"></span>Reports
+        </a>
+      </ul>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <!-- ═══ Main Content ═══ -->
+  <main class="main-content" style="flex: 1;">
+    <div class="main-content-inner">
+      <div class="collection-header">
+        <h1 class="collection-title">{% block page_title %}Archive{% endblock %}</h1>
+        <div class="collection-count">{% block page_subtitle %}Digital & Physical Collections{% endblock %}</div>
+      </div>
+
+      <div class="section-divider">&#x2767;</div>
+
+      {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'info' }}"
+        style="border-radius: 0; border: 1px solid var(--border-accent); background: var(--bg-card); color: var(--text-primary); font-family: 'Courier Prime', monospace; margin-bottom: 1.5rem; padding: 1rem;">
+        {{ message }}
+      </div>
+      {% endfor %}
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+</div>
+{% endblock %}

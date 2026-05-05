@@ -1,0 +1,74 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}Catalogue{% endblock %}
+{% block page_subtitle %}{{ total_results }} work{{ total_results|pluralize }} in the collection{% endblock %}
+
+{% block content %}
+<div class="card mb-24">
+  <div class="card-body">
+    <form method="get" class="d-flex gap-12 align-center" style="flex-wrap:wrap;">
+      <div style="flex:2;min-width:200px;">{{ form.q }}</div>
+      <div style="flex:1;min-width:120px;">{{ form.genre }}</div>
+      <div style="flex:1;min-width:120px;">{{ form.format_type }}</div>
+      <div style="flex:1;min-width:120px;">{{ form.language }}</div>
+      <div style="flex:1;min-width:120px;">{{ form.sort }}</div>
+      <button type="submit" class="btn btn-primary">Search</button>
+      <a href="{% url 'catalog:browse' %}" class="btn btn-secondary">Reset</a>
+    </form>
+  </div>
+</div>
+
+{% if request.is_staff_user or request.user.is_superuser %}
+<div class="d-flex justify-between align-center mb-16">
+  <span></span>
+  <a href="{% url 'catalog:book_create' %}" class="btn btn-primary">+ Add New Book</a>
+</div>
+{% endif %}
+
+<div class="catalog-grid animate-slide">
+  {% for book in books %}
+  <a href="{% url 'catalog:book_detail' slug=book.slug %}" class="catalog-card">
+    <div class="catalog-cover">
+      {% if book.cover_image %}
+      <img src="{{ book.cover_image.url }}" alt="{{ book.title }}"/>
+      {% else %}
+      <div class="catalog-cover-placeholder">
+        <span>{{ book.title|slice:":1" }}</span>
+      </div>
+      {% endif %}
+      <div class="catalog-badge">{{ book.get_format_type_display }}</div>
+    </div>
+    <div class="catalog-info">
+      <div class="catalog-title">{{ book.title }}</div>
+      <div class="catalog-author">{{ book.authors_display|default:"Unknown" }}</div>
+      {% if book.average_rating > 0 %}
+      <div class="catalog-rating">&#9733; {{ book.average_rating }}</div>
+      {% endif %}
+    </div>
+  </a>
+  {% empty %}
+  <div class="empty-state" style="grid-column:1/-1;">
+    <h3>No works found</h3>
+    <p class="text-muted">Try adjusting your search filters</p>
+  </div>
+  {% endfor %}
+</div>
+
+{% if books.has_other_pages %}
+<div class="pagination">
+  {% if books.has_previous %}
+  <a href="?page={{ books.previous_page_number }}&{{ request.GET.urlencode }}">&laquo; Prev</a>
+  {% endif %}
+  {% for num in books.paginator.page_range %}
+    {% if num == books.number %}
+    <span class="current">{{ num }}</span>
+    {% elif num > books.number|add:'-3' and num < books.number|add:'3' %}
+    <a href="?page={{ num }}&{{ request.GET.urlencode }}">{{ num }}</a>
+    {% endif %}
+  {% endfor %}
+  {% if books.has_next %}
+  <a href="?page={{ books.next_page_number }}&{{ request.GET.urlencode }}">Next &raquo;</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
