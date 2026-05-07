@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}UI Prototypes - LibraX{% endblock %}
+
+{% block body %}
+<section class="section" style="min-height: 70vh; max-width: 1280px; margin: 0 auto; padding: 96px 32px;">
+  <div class="section-head">
+    <div>
+      <div class="sect-num">§ Prototypes</div>
+      <h2>Design Previews</h2>
+    </div>
+    <div class="sect-aside">
+      A collection of static UI mockups for the new LibraX platform.
+    </div>
+  </div>
+  
+  <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+    {% for file in html_files %}
+    <a href="/ui/{{ file }}" style="text-decoration: none; padding: 24px; text-align: center; border: 1px solid var(--paper-edge); border-radius: var(--radius-card); background: var(--paper); transition: transform 0.2s, box-shadow 0.2s; color: var(--ink);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='var(--shadow-2)';" onmouseout="this.style.transform=''; this.style.boxShadow='';">
+      <div style="font-family: var(--serif); font-size: 16px; font-weight: 500;">{{ file }}</div>
+    </a>
+    {% empty %}
+    <div style="grid-column: 1/-1; text-align: center; color: var(--ink-3);">
+      No prototypes found.
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

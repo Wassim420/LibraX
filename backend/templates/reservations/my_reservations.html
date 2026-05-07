@@ -1,1 +1,75 @@
-{% extends "dashboard/base.html" %}{% block page_title %}My Reservations{% endblock %}{% block content %}<h3 class="mb-16">Active Reservations</h3>{% for r in active %}<div class="card mb-16"><div class="card-body d-flex justify-between align-center"><div><div class="fw-600">{{ r.book.title }}</div><div class="text-sm text-muted">{% if r.branch %}Branch: {{ r.branch.name }} · {% endif %}Position: #{{ r.position_in_queue }} · <span class="badge {% if r.status == 'notified' %}badge-success{% else %}badge-info{% endif %}">{{ r.get_status_display }}</span></div></div><a href="{% url 'reservations:cancel' pk=r.pk %}" class="btn btn-sm btn-danger">Cancel</a></div></div>{% empty %}<div class="card mb-16 p-24 text-center text-muted">No active reservations</div>{% endfor %}<h3 class="mt-24 mb-16">History</h3><div class="card"><div class="table-container"><table><thead><tr><th>Book</th><th>Status</th><th>Date</th></tr></thead><tbody>{% for r in history %}<tr><td>{{ r.book.title }}</td><td><span class="badge badge-neutral">{{ r.get_status_display }}</span></td><td>{{ r.reserved_at|date:"M d, Y" }}</td></tr>{% empty %}<tr><td colspan="3" class="text-center text-muted">No history</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}My Reservations{% endblock %}
+{% block page_subtitle %}Manage your holds and waitlist positions.{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-h">
+    <h2>Holds & waitlist <span class="muted" style="font-family: var(--mono); font-size: 12px; font-weight: 400; margin-left: 8px;">{{ active|length }} ACTIVE</span></h2>
+  </div>
+  <div class="panel-body">
+    {% for r in active %}
+      <div class="reading-row" style="grid-template-columns: 50px 1fr 100px 100px 100px;">
+        <div style="width: 40px;">
+          {% include "partials/book_cover.html" with book=r.book size="xs" %}
+        </div>
+        <div>
+          <div style="font-family: var(--serif); font-size: 15px; font-weight: 500;">{{ r.book.title }}</div>
+          <div style="font-size: 12.5px; color: var(--ink-3); margin-top: 2px;">{{ r.book.authors_display|default:"Unknown Author" }}</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3);">Position</div>
+          <div style="font-family: var(--mono); margin-top: 4px; font-size: 13px;">#{{ r.position_in_queue }}</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3);">Status</div>
+          <div style="margin-top: 4px; font-size: 12px; color: {% if r.status == 'notified' %}oklch(0.55 0.09 145){% else %}var(--ink-2){% endif %};">
+            {{ r.get_status_display }}
+          </div>
+        </div>
+        <div style="text-align: right;">
+          <a href="{% url 'reservations:cancel' pk=r.pk %}" class="btn btn-ghost btn-sm" style="color: var(--rust);">Cancel</a>
+        </div>
+      </div>
+    {% empty %}
+      <div style="padding: 32px 24px; text-align: center; color: var(--ink-3);">
+        You have no active holds.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 32px;">
+  <div class="panel-h">
+    <h2>History</h2>
+  </div>
+  <div class="panel-body">
+    {% for r in history %}
+      <div class="reading-row" style="grid-template-columns: 50px 1fr 150px 100px;">
+        <div style="width: 40px;">
+          {% include "partials/book_cover.html" with book=r.book size="xs" %}
+        </div>
+        <div>
+          <div style="font-family: var(--serif); font-size: 14px; font-weight: 500;">{{ r.book.title }}</div>
+          <div style="font-size: 12px; color: var(--ink-3); margin-top: 2px;">{{ r.book.authors_display|default:"Unknown Author" }}</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3);">Reserved</div>
+          <div style="margin-top: 4px; font-size: 13px;">{{ r.reserved_at|date:"M d, Y" }}</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3);">Status</div>
+          <div style="margin-top: 4px; font-size: 12px; color: var(--ink-3);">
+            {{ r.get_status_display }}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div style="padding: 32px 24px; text-align: center; color: var(--ink-3);">
+        Your history is empty.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

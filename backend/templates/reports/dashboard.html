@@ -1,127 +1,123 @@
 {% extends "dashboard/base.html" %}
+{% load static %}
 
 {% block page_title %}Dashboard{% endblock %}
-{% block page_subtitle %}Welcome back, {{ request.user.first_name|default:"Admin" }} {% endblock %}
+{% block page_subtitle %}Welcome back, {{ request.user.first_name|default:"Admin" }}. Here is today's overview.{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}" />
+{% endblock %}
 
 {% block content %}
-<div class="stats-grid animate-slide">
-  <div class="stat-card">
-    <div>
-      <div class="stat-label">Total Books</div>
-      <div class="stat-value">{{ total_books|default:"0" }}</div>
-      <div class="stat-change up">{{ total_copies }} copies across branches</div>
-    </div>
-    <div class="stat-icon" style="background:transparent; color: var(--accent-gold); font-size: 1.5rem;">&#x2766;</div>
+<div class="stats-row">
+  <div class="stat">
+    <div class="stat-label">Total Books</div>
+    <div class="stat-value tabular">{{ total_books|default:"0" }}</div>
+    <div style="font-size: 13px; color: var(--ink-3); margin-top: 6px;">{{ total_copies }} copies across branches</div>
   </div>
 
-  <div class="stat-card">
-    <div>
-      <div class="stat-label">Active Rentals</div>
-      <div class="stat-value">{{ active_rentals|default:"0" }}</div>
-      <div class="stat-change {% if overdue_rentals %}down{% else %}up{% endif %}">{{ overdue_rentals }} overdue</div>
+  <div class="stat">
+    <div class="stat-label">Active Rentals</div>
+    <div class="stat-value tabular">{{ active_rentals|default:"0" }}</div>
+    <div style="font-size: 13px; color: {% if overdue_rentals > 0 %}var(--rust){% else %}var(--ink-3){% endif %}; margin-top: 6px;">
+      {{ overdue_rentals }} overdue
     </div>
-    <div class="stat-icon" style="background:transparent; color: var(--accent-gold); font-size: 1.5rem;">&#x2712;</div>
   </div>
 
-  <div class="stat-card">
-    <div>
-      <div class="stat-label">Total Members</div>
-      <div class="stat-value">{{ total_members|default:"0" }}</div>
-      <div class="stat-change up">+{{ new_members_month }} this month</div>
+  <div class="stat">
+    <div class="stat-label">Total Members</div>
+    <div class="stat-value tabular">{{ total_members|default:"0" }}</div>
+    <div style="font-size: 13px; color: oklch(0.55 0.09 145); margin-top: 6px;">
+      +{{ new_members_month }} this month
     </div>
-    <div class="stat-icon" style="background:transparent; color: var(--accent-gold); font-size: 1.5rem;">&#x2740;</div>
   </div>
 
-  <div class="stat-card">
-    <div>
-      <div class="stat-label">Revenue (Month)</div>
-      <div class="stat-value">{{ revenue_month|default:"0" }} <span class="text-sm text-muted">MAD</span></div>
-      <div class="stat-change up">{{ rentals_month }} rentals this month</div>
-    </div>
-    <div class="stat-icon" style="background:transparent; color: var(--accent-gold); font-size: 1.5rem;">&#x20B7;</div>
+  <div class="stat">
+    <div class="stat-label">Revenue (Month)</div>
+    <div class="stat-value tabular">{{ revenue_month|default:"0" }} <span style="font-size: 14px; color: var(--ink-3);">MAD</span></div>
+    <div style="font-size: 13px; color: var(--ink-3); margin-top: 6px;">{{ rentals_month }} rentals this month</div>
   </div>
 </div>
 
-<div class="grid-2">
-  <!-- Overdue Books -->
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title"> Overdue Books</span>
-      <a href="{% url 'rentals:list' %}?status=overdue" class="btn btn-sm btn-secondary">View All</a>
+<div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; margin-bottom: 32px;">
+  <div class="panel" style="margin: 0;">
+    <div class="panel-h">
+      <h2>Recent Rentals</h2>
+      <a href="{% url 'rentals:list' %}" class="btn-link">View All →</a>
     </div>
-    <div class="table-container">
-      <table>
-        <thead><tr><th>Member</th><th>Book</th><th>Days Overdue</th><th>Action</th></tr></thead>
-        <tbody>
-          {% for rental in overdue_list %}
-          <tr>
-            <td>
-              <div class="fw-600">{{ rental.member.get_full_name }}</div>
-              <div class="text-xs text-muted">{{ rental.member.library_id }}</div>
-            </td>
-            <td>
-              <div>{{ rental.book_copy.book.title|truncatechars:30 }}</div>
-            </td>
-            <td><span class="badge badge-danger">{{ rental.days_overdue }} days</span></td>
-            <td><a href="{% url 'rentals:detail' pk=rental.pk %}" class="btn btn-sm btn-outline">View</a></td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="4" class="text-center text-muted" style="padding:24px;">No overdue books </td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="panel-body">
+      <div style="display: grid; grid-template-columns: 1fr 1fr 100px 100px; padding: 11px 22px; background: var(--paper-2); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3);">
+        <div>Member</div>
+        <div>Book</div>
+        <div>Status</div>
+        <div>Due Date</div>
+      </div>
+      {% for rental in recent_rentals %}
+      <div style="display: grid; grid-template-columns: 1fr 1fr 100px 100px; padding: 14px 22px; border-bottom: 1px solid var(--paper-edge); align-items: center; gap: 16px;">
+        <div style="font-weight: 500;">{{ rental.member.get_full_name }}</div>
+        <div style="font-size: 13px;">{{ rental.book_copy.book.title|truncatechars:25 }}</div>
+        <div>
+          <span class="badge" style="background: {% if rental.status == 'active' %}oklch(0.96 0.03 145){% elif rental.status == 'overdue' %}var(--rust){% else %}var(--paper-edge){% endif %}; color: {% if rental.status == 'active' %}oklch(0.55 0.09 145){% elif rental.status == 'overdue' %}var(--paper){% else %}var(--ink-2){% endif %};">
+            {{ rental.get_status_display }}
+          </span>
+        </div>
+        <div style="font-size: 12.5px;">{{ rental.due_date|date:"M d, Y" }}</div>
+      </div>
+      {% empty %}
+      <div style="padding: 24px; text-align: center; color: var(--ink-3);">No recent rentals.</div>
+      {% endfor %}
     </div>
   </div>
 
-  <!-- Recent Rentals -->
-  <div class="card">
-    <div class="card-header">
-      <span class="card-title"> Recent Rentals</span>
-      <a href="{% url 'rentals:list' %}" class="btn btn-sm btn-secondary">View All</a>
+  <div class="panel" style="margin: 0;">
+    <div class="panel-h">
+      <h2>Overdue Books</h2>
+      <a href="{% url 'rentals:list' %}?status=overdue" class="btn-link">View All →</a>
     </div>
-    <div class="table-container">
-      <table>
-        <thead><tr><th>Member</th><th>Book</th><th>Status</th><th>Due Date</th></tr></thead>
-        <tbody>
-          {% for rental in recent_rentals %}
-          <tr>
-            <td class="fw-600">{{ rental.member.get_full_name }}</td>
-            <td>{{ rental.book_copy.book.title|truncatechars:25 }}</td>
-            <td>
-              <span class="badge {% if rental.status == 'active' %}badge-success{% elif rental.status == 'overdue' %}badge-danger{% elif rental.status == 'pending' %}badge-warning{% else %}badge-neutral{% endif %}">
-                {{ rental.get_status_display }}
-              </span>
-            </td>
-            <td>{{ rental.due_date|date:"M d, Y" }}</td>
-          </tr>
-          {% empty %}
-          <tr><td colspan="4" class="text-center text-muted" style="padding:24px;">No rentals yet</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="panel-body">
+      <div style="display: grid; grid-template-columns: 1fr 1fr 100px 60px; padding: 11px 22px; background: var(--paper-2); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3);">
+        <div>Member</div>
+        <div>Book</div>
+        <div>Overdue By</div>
+        <div>Action</div>
+      </div>
+      {% for rental in overdue_list %}
+      <div style="display: grid; grid-template-columns: 1fr 1fr 100px 60px; padding: 14px 22px; border-bottom: 1px solid var(--paper-edge); align-items: center; gap: 16px;">
+        <div>
+          <div style="font-weight: 500;">{{ rental.member.get_full_name }}</div>
+          <div style="font-size: 11px; color: var(--ink-3);">{{ rental.member.username }}</div>
+        </div>
+        <div style="font-size: 13px;">{{ rental.book_copy.book.title|truncatechars:25 }}</div>
+        <div style="font-size: 13px; color: var(--rust); font-weight: 500;">{{ rental.days_overdue }} days</div>
+        <div>
+          <a href="{% url 'rentals:detail' pk=rental.pk %}" class="btn-link" style="font-size: 12px;">View</a>
+        </div>
+      </div>
+      {% empty %}
+      <div style="padding: 24px; text-align: center; color: var(--ink-3);">No overdue books.</div>
+      {% endfor %}
     </div>
   </div>
 </div>
 
 {% if popular_books %}
-<div class="card mt-24">
-  <div class="card-header">
-    <span class="card-title"> Most Popular Books</span>
+<div class="panel">
+  <div class="panel-h">
+    <h2>Most Popular Books</h2>
   </div>
-  <div class="card-body">
+  <div class="panel-body" style="padding: 24px;">
     <div class="books-grid">
-      {% for book in popular_books %}
-      <div class="book-card">
-        <div class="book-card-spine" style="background: var(--accent-gold);"></div>
-        <div class="book-card-body">
-          <div class="book-accession">POP-{{ book.id }}</div>
-          <h3 class="book-title">{{ book.title }}</h3>
-          <div class="book-footer">
-            <span class="book-tag">{{ book.rental_count }} Rentals</span>
-            <a class="book-read-link" href="{% url 'catalog:book_detail' slug=book.slug %}">View Details &#8594;</a>
-          </div>
+      {% for book in popular_books|slice:":5" %}
+      <a class="book-card" href="{% url 'catalog:book_detail' slug=book.slug %}">
+        <div style="width: 100%; aspect-ratio: 2/3;">
+          {% include "partials/book_cover.html" with book=book size="md" %}
         </div>
-      </div>
+        <div class="meta" style="margin-top: 10px;">
+          <div class="t" style="font-family: var(--serif); font-size: 15px; font-weight: 500; line-height: 1.2;">{{ book.title }}</div>
+          <div style="font-size: 12px; color: var(--ink-3); margin-top: 4px;">{{ book.rental_count }} Rentals</div>
+        </div>
+      </a>
       {% endfor %}
     </div>
   </div>

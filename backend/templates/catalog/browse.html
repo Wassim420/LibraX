@@ -1,74 +1,94 @@
-{% extends "dashboard/base.html" %}
+{% extends "base.html" %}
+{% load static %}
 
-{% block page_title %}Catalogue{% endblock %}
-{% block page_subtitle %}{{ total_results }} work{{ total_results|pluralize }} in the collection{% endblock %}
+{% block title %}Catalog — LibraX{% endblock %}
 
-{% block content %}
-<div class="card mb-24">
-  <div class="card-body">
-    <form method="get" class="d-flex gap-12 align-center" style="flex-wrap:wrap;">
-      <div style="flex:2;min-width:200px;">{{ form.q }}</div>
-      <div style="flex:1;min-width:120px;">{{ form.genre }}</div>
-      <div style="flex:1;min-width:120px;">{{ form.format_type }}</div>
-      <div style="flex:1;min-width:120px;">{{ form.language }}</div>
-      <div style="flex:1;min-width:120px;">{{ form.sort }}</div>
-      <button type="submit" class="btn btn-primary">Search</button>
-      <a href="{% url 'catalog:browse' %}" class="btn btn-secondary">Reset</a>
-    </form>
-  </div>
-</div>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}"/>
+{% endblock %}
 
-{% if request.is_staff_user or request.user.is_superuser %}
-<div class="d-flex justify-between align-center mb-16">
-  <span></span>
-  <a href="{% url 'catalog:book_create' %}" class="btn btn-primary">+ Add New Book</a>
-</div>
-{% endif %}
+{% block body %}
+<div class="catalog-layout" style="margin-top: 48px;">
+  <aside class="catalog-sidebar">
+    <div style="font-family: var(--serif); font-size: 32px; font-weight: 500; margin-bottom: 8px;">Catalog</div>
+    <div style="color: var(--ink-2); font-size: 14px; margin-bottom: 32px;">{{ page_obj.paginator.count|default:0 }} titles available</div>
 
-<div class="catalog-grid animate-slide">
-  {% for book in books %}
-  <a href="{% url 'catalog:book_detail' slug=book.slug %}" class="catalog-card">
-    <div class="catalog-cover">
-      {% if book.cover_image %}
-      <img src="{{ book.cover_image.url }}" alt="{{ book.title }}"/>
-      {% else %}
-      <div class="catalog-cover-placeholder">
-        <span>{{ book.title|slice:":1" }}</span>
+    <form method="GET" action="{% url 'catalog:browse' %}" id="filter-form">
+      <div class="filter-section">
+        <div class="filter-h">Search</div>
+        <div class="searchbar" style="margin-top: 0; height: 40px;">
+          <input type="text" name="q" placeholder="Keywords..." value="{{ request.GET.q|default:'' }}" style="height: 40px; font-size: 13px; padding: 0 12px;" />
+        </div>
       </div>
-      {% endif %}
-      <div class="catalog-badge">{{ book.get_format_type_display }}</div>
-    </div>
-    <div class="catalog-info">
-      <div class="catalog-title">{{ book.title }}</div>
-      <div class="catalog-author">{{ book.authors_display|default:"Unknown" }}</div>
-      {% if book.average_rating > 0 %}
-      <div class="catalog-rating">&#9733; {{ book.average_rating }}</div>
-      {% endif %}
-    </div>
-  </a>
-  {% empty %}
-  <div class="empty-state" style="grid-column:1/-1;">
-    <h3>No works found</h3>
-    <p class="text-muted">Try adjusting your search filters</p>
-  </div>
-  {% endfor %}
-</div>
 
-{% if books.has_other_pages %}
-<div class="pagination">
-  {% if books.has_previous %}
-  <a href="?page={{ books.previous_page_number }}&{{ request.GET.urlencode }}">&laquo; Prev</a>
-  {% endif %}
-  {% for num in books.paginator.page_range %}
-    {% if num == books.number %}
-    <span class="current">{{ num }}</span>
-    {% elif num > books.number|add:'-3' and num < books.number|add:'3' %}
-    <a href="?page={{ num }}&{{ request.GET.urlencode }}">{{ num }}</a>
+      <div class="filter-section">
+        <div class="filter-h">Genre
+          {% if request.GET.genre %}<a href="{% url 'catalog:browse' %}" class="clear">clear</a>{% endif %}
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          {% for genre in genres|default:"" %}
+          <label class="checkbox">
+            <input type="checkbox" name="genre" value="{{ genre.id }}" {% if genre.id|stringformat:"s" in request.GET.genre %}checked{% endif %} onchange="document.getElementById('filter-form').submit();" />
+            <span class="box"></span>
+            <span>{{ genre.name }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 13px; padding: 10px;">Apply Filters</button>
+      </div>
+    </form>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <div class="toolbar-count">Showing <b>{{ page_obj.start_index|default:0 }}-{{ page_obj.end_index|default:0 }}</b> of <b>{{ page_obj.paginator.count|default:0 }}</b> results</div>
+      <div class="toolbar-actions">
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2);">
+          Sort by:
+          <select style="background: transparent; border: 0; font-family: var(--ui); font-size: 13px; font-weight: 500; cursor: pointer;">
+            <option>Relevance</option>
+            <option>Title (A-Z)</option>
+            <option>Rating (High to Low)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="books-grid">
+      {% for book in books %}
+        <a class="book-card" href="{% url 'catalog:book_detail' book.slug %}">
+          <div style="width: 100%; aspect-ratio: 2/3;">
+            {% include "partials/book_cover.html" with book=book size="md" %}
+          </div>
+          <div class="meta" style="margin-top: 10px;">
+            <div class="t" style="font-family: var(--serif); font-size: 16px; font-weight: 500; line-height: 1.2;">{{ book.title }}</div>
+            <div class="a" style="font-size: 12.5px; color: var(--ink-3); margin-top: 2px;">{{ book.authors_display|default:"Unknown Author" }}</div>
+            <div class="stars" style="margin-top: 4px; display: flex; align-items: center; gap: 4px;">
+              {% include "partials/stars.html" with value=book.rating_avg|default:4 size=11 %}
+            </div>
+          </div>
+        </a>
+      {% empty %}
+        <div style="grid-column: 1/-1; text-align: center; padding: 64px 0; color: var(--ink-3);">
+          No books found matching your criteria.
+        </div>
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div style="display: flex; justify-content: center; gap: 8px; margin-top: 48px; border-top: 1px solid var(--paper-edge); padding-top: 32px;">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-ghost">Previous</a>
+      {% endif %}
+      <span style="display: flex; align-items: center; font-size: 14px; font-family: var(--mono);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="btn btn-ghost">Next</a>
+      {% endif %}
+    </div>
     {% endif %}
-  {% endfor %}
-  {% if books.has_next %}
-  <a href="?page={{ books.next_page_number }}&{{ request.GET.urlencode }}">Next &raquo;</a>
-  {% endif %}
+  </main>
 </div>
-{% endif %}
 {% endblock %}

@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ book.title|default:"Book Details" }} — Digital Library{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/book.css' %}"/>
+<style>
+  .api-badge {
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 4px 8px; border-radius: 4px; display: inline-block;
+  }
+  .api-badge.openlibrary { background: #fdf6e3; color: #b58900; border: 1px solid #eee8d5; }
+  .api-badge.google { background: #e8f0fe; color: #1a73e8; border: 1px solid #d2e3fc; }
+  .api-badge.gutenberg { background: #e6f4ea; color: #137333; border: 1px solid #ceead6; }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="book-hero" style="max-width: 1200px; margin: 48px auto;">
+  <!-- Cover -->
+  <div>
+    <div style="width: 320px; max-width: 100%;">
+      {% if book.cover %}
+        <img src="{{ book.cover }}" style="width: 100%; border-radius: var(--radius-md); box-shadow: var(--shadow-2); border: 1px solid var(--paper-edge);">
+      {% else %}
+        <div style="width: 100%; aspect-ratio: 2/3; background: var(--paper-2); display: flex; align-items: center; justify-content: center; font-family: var(--serif); color: var(--ink-3); border-radius: var(--radius-md); border: 1px solid var(--paper-edge); padding: 24px; text-align: center;">No Cover Available</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Title block -->
+  <div>
+    <div class="crumb" style="margin-bottom: 16px;">
+      <a href="{% url 'public:home' %}">Home</a><span class="crumb-sep">/</span>
+      <a href="{% url 'digital:browse' %}">Digital Library</a><span class="crumb-sep">/</span>
+      <span>{{ book.title|default:book_id }}</span>
+    </div>
+    
+    <span class="api-badge {{ source }}">{{ source }} API</span>
+
+    <h1 style="margin-top: 16px; font-size: 40px; line-height: 1.1;">{{ book.title|default:"Unknown Title" }}</h1>
+    
+    {% if book.authors %}
+      <div class="author" style="font-size: 18px; margin-top: 8px;">by <span style="font-weight: 500;">{{ book.authors|join:", " }}</span></div>
+    {% endif %}
+
+    <div class="meta-list" style="margin-top: 32px;">
+      {% if book.subjects %}
+        <div class="meta-item"><div class="l">Subjects</div><div class="v">{{ book.subjects|join:", "|truncatechars:100 }}</div></div>
+      {% endif %}
+      {% if book.description %}
+        <div class="meta-item" style="border-bottom: 0; padding-bottom: 0;"><div class="l">Description</div></div>
+        <p style="font-size: 15px; line-height: 1.6; color: var(--ink-2); margin-top: 8px;">{{ book.description|safe }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Action panel -->
+  <div class="book-aside">
+    <div class="eyebrow">Reading Options</div>
+    
+    <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 12px;">
+      {% if source == 'gutenberg' %}
+        <a href="{% url 'digital:read_gutenberg' book_id %}" class="btn btn-primary" style="width: 100%; justify-content: center;">Read Full Book</a>
+      {% elif source == 'openlibrary' and book.read_url %}
+        <a href="{{ book.read_url }}" target="_blank" class="btn btn-primary" style="width: 100%; justify-content: center;">Read on Archive.org &#8599;</a>
+      {% elif source == 'google' and book.has_full_text %}
+        <a href="{{ book.preview_url }}" target="_blank" class="btn btn-primary" style="width: 100%; justify-content: center;">Google Books Preview &#8599;</a>
+      {% else %}
+        <button class="btn btn-primary" style="width: 100%; justify-content: center; opacity: 0.5; cursor: not-allowed;" disabled>No Direct Reading Available</button>
+      {% endif %}
+
+      {% if request.user.is_authenticated %}
+        <button onclick="toggleBookmark()" id="bookmark-btn" class="btn btn-ghost" style="width: 100%; justify-content: center;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path></svg>
+          Add to My Digital Shelf
+        </button>
+      {% else %}
+        <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-ghost" style="width: 100%; justify-content: center;">Sign in to save</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% if request.user.is_authenticated %}
+<script>
+async function toggleBookmark() {
+  const btn = document.getElementById('bookmark-btn');
+  btn.innerHTML = 'Saving...';
+  
+  try {
+    const res = await fetch("{% url 'digital:api_bookmark_toggle' %}", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}'
+      },
+      body: JSON.stringify({
+        id: '{{ book.id|escapejs }}',
+        source: '{{ source|escapejs }}',
+        title: '{{ book.title|escapejs }}',
+        cover: '{{ book.cover|escapejs }}',
+        authors: {{ book.authors|safe|default:"[]" }},
+        has_full_text: {% if book.has_full_text %}true{% else %}false{% endif %},
+        read_url: '{{ book.read_url|escapejs }}'
+      })
+    });
+    const data = await res.json();
+    if (data.status === 'added') {
+      btn.innerHTML = 'Added to Shelf ✓';
+      btn.style.color = 'oklch(0.55 0.09 145)';
+    } else {
+      btn.innerHTML = 'Add to My Digital Shelf';
+      btn.style.color = '';
+    }
+  } catch (e) {
+    btn.innerHTML = 'Error saving';
+  }
+}
+</script>
+{% endif %}
+{% endblock %}

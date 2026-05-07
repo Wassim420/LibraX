@@ -1,1 +1,57 @@
-{% extends "dashboard/base.html" %}{% block page_title %}Transfers{% endblock %}{% block content %}<a href="{% url 'branches:transfer_request' %}" class="btn btn-primary mb-16">+ Request Transfer</a><div class="card"><div class="table-container"><table><thead><tr><th>From</th><th>To</th><th>Book</th><th>Requested By</th><th>Status</th><th>Date</th></tr></thead><tbody>{% for t in transfers %}<tr><td>{{ t.from_branch.code }}</td><td>{{ t.to_branch.code }}</td><td>{{ t.book_copy.book.title|truncatechars:25 }}</td><td>{{ t.requested_by.get_full_name }}</td><td><span class="badge {% if t.status == 'completed' %}badge-success{% elif t.status == 'in_transit' %}badge-warning{% elif t.status == 'cancelled' %}badge-danger{% else %}badge-neutral{% endif %}">{{ t.get_status_display }}</span></td><td>{{ t.requested_at|date:"M d" }}</td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted">No transfers</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block page_title %}Branch Transfers{% endblock %}
+{% block page_subtitle %}Manage physical book transfers between library branches.{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-24">
+  <a href="{% url 'branches:transfer_request' %}" class="btn btn-primary">+ Request Transfer</a>
+</div>
+
+<div class="panel">
+  <div class="panel-h">
+    <h2>Transfer Requests</h2>
+  </div>
+  <div class="panel-body">
+    <div class="acq-head" style="display: grid; grid-template-columns: 100px 100px 2fr 1.5fr 120px 100px; padding: 11px 22px; background: var(--paper-2); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3);">
+      <div>From</div>
+      <div>To</div>
+      <div>Book</div>
+      <div>Requested By</div>
+      <div>Status</div>
+      <div>Date</div>
+    </div>
+    {% for t in transfers %}
+    <div style="display: grid; grid-template-columns: 100px 100px 2fr 1.5fr 120px 100px; padding: 14px 22px; border-bottom: 1px solid var(--paper-edge); align-items: center;">
+      <div style="font-family: var(--mono); font-size: 13px; color: var(--ink-2);">{{ t.from_branch.code }}</div>
+      <div style="font-family: var(--mono); font-size: 13px; color: var(--ink-2);">{{ t.to_branch.code }}</div>
+      <div>
+        <div style="font-family: var(--serif); font-weight: 500; font-size: 15px;">{{ t.book_copy.book.title|truncatechars:35 }}</div>
+        <div style="font-size: 12px; color: var(--ink-3); margin-top: 4px;">Barcode: {{ t.book_copy.barcode }}</div>
+      </div>
+      <div style="font-size: 14px;">{{ t.requested_by.get_full_name }}</div>
+      <div>
+        {% if t.status == 'completed' %}
+          <span class="badge" style="background: oklch(0.55 0.09 145); color: var(--paper);">Completed</span>
+        {% elif t.status == 'in_transit' %}
+          <span class="badge" style="background: #f59e0b; color: var(--paper);">In Transit</span>
+        {% elif t.status == 'cancelled' %}
+          <span class="badge" style="background: var(--rust); color: var(--paper);">Cancelled</span>
+        {% else %}
+          <span class="badge" style="background: var(--paper-edge); color: var(--ink-3);">Pending</span>
+        {% endif %}
+      </div>
+      <div style="font-size: 13px; color: var(--ink-2);">{{ t.requested_at|date:"M d, Y" }}</div>
+    </div>
+    {% empty %}
+    <div style="padding: 48px; text-align: center; color: var(--ink-3);">No transfer requests found.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

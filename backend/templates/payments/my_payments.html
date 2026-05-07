@@ -1,1 +1,78 @@
-{% extends "dashboard/base.html" %}{% block page_title %}My Payments{% endblock %}{% block content %}<div class="stats-grid mb-24"><div class="stat-card"><div><div class="stat-label">Total Paid</div><div class="stat-value">{{ total_paid }} <span class="text-sm">MAD</span></div></div></div><div class="stat-card"><div><div class="stat-label">Pending</div><div class="stat-value">{{ total_pending }} <span class="text-sm">MAD</span></div></div></div></div><div class="card"><div class="table-container"><table><thead><tr><th>Ref</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th><th>Action</th></tr></thead><tbody>{% for p in payments %}<tr><td class="text-muted">{{ p.reference }}</td><td>{{ p.get_payment_type_display }}</td><td class="fw-600">{{ p.amount }} MAD</td><td><span class="badge {% if p.status == 'completed' %}badge-success{% elif p.status == 'pending' %}badge-warning{% else %}badge-danger{% endif %}">{{ p.get_status_display }}</span></td><td>{{ p.created_at|date:"M d, Y" }}</td><td>{% if p.status == 'pending' %}<a href="{% url 'payments:pay_fine' payment_id=p.pk %}" class="btn btn-sm btn-primary">Pay Now</a>{% else %}—{% endif %}</td></tr>{% empty %}<tr><td colspan="6" class="text-center text-muted">No payments</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}My Payments{% endblock %}
+{% block page_subtitle %}Manage your fine payments and view transaction history.{% endblock %}
+
+{% block content %}
+
+{% if total_pending > 0 %}
+<div class="fine-banner" style="margin-bottom: 24px;">
+  <div>
+    <h3 style="font-family: var(--serif); font-size: 18px; font-weight: 500; margin: 0 0 4px;">You have pending fines</h3>
+    <div style="font-size: 13px; opacity: 0.8;">Please settle your balance to continue borrowing.</div>
+  </div>
+  <div style="display: flex; align-items: center; gap: 16px;">
+    <div style="font-family: var(--mono); font-size: 20px; font-weight: 500;">{{ total_pending }} MAD</div>
+    {% comment %}
+      Assuming the first pending payment is the one to pay, or there's a bulk pay endpoint.
+      For now, we'll link to the first pending payment's pay view.
+    {% endcomment %}
+    {% for p in payments %}
+      {% if p.status == 'pending' %}
+        <a href="{% url 'payments:pay_fine' payment_id=p.pk %}" class="btn" style="background: var(--rust); color: var(--paper);">Pay now</a>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="quick-stats" style="margin-bottom: 24px;">
+  <div class="quick-stat">
+    <div class="v">{{ total_paid }} <span style="font-size: 14px; color: var(--ink-3);">MAD</span></div>
+    <div class="l">Total Paid</div>
+  </div>
+  <div class="quick-stat">
+    <div class="v">{{ total_pending }} <span style="font-size: 14px; color: var(--ink-3);">MAD</span></div>
+    <div class="l">Pending Balance</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h">
+    <h2>Transaction History</h2>
+  </div>
+  <div class="panel-body">
+    {% for p in payments %}
+      <div class="activity-item">
+        <div class="activity-ico" style="background: {% if p.status == 'completed' %}oklch(0.96 0.03 145){% elif p.status == 'pending' %}oklch(0.96 0.03 40){% else %}var(--paper-2){% endif %}; color: {% if p.status == 'completed' %}oklch(0.55 0.09 145){% elif p.status == 'pending' %}var(--rust){% else %}var(--ink-2){% endif %};">
+          {% if p.status == 'completed' %}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          {% elif p.status == 'pending' %}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+          {% else %}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          {% endif %}
+        </div>
+        <div style="flex: 1; font-size: 13px; line-height: 1.4;">
+          {% if p.status == 'completed' %}
+            Paid <b>{{ p.amount }} MAD</b> for {{ p.get_payment_type_display|lower }}.
+          {% elif p.status == 'pending' %}
+            Owe <b>{{ p.amount }} MAD</b> for {{ p.get_payment_type_display|lower }}.
+            <a href="{% url 'payments:pay_fine' payment_id=p.pk %}" style="margin-left: 8px; color: var(--rust); font-weight: 500; text-decoration: underline;">Pay Now</a>
+          {% else %}
+            Payment of <b>{{ p.amount }} MAD</b> was {{ p.get_status_display|lower }}.
+          {% endif %}
+          <div style="font-size: 12px; color: var(--ink-3); margin-top: 4px;">
+            <span style="font-family: var(--mono); margin-right: 8px;">{{ p.reference }}</span>
+            {{ p.created_at|date:"M d, Y" }}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div style="padding: 32px 24px; text-align: center; color: var(--ink-3);">
+        You have no payment history.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

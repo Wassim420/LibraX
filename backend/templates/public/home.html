@@ -1,130 +1,344 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Aetheria{% endblock %}
+{% block extra_css %}
+<style>
+  /* ── Landing-specific ── */
+  .hero { position: relative; padding: 120px 0 100px; overflow: hidden; }
+  .hero-grid { max-width: 1280px; margin: 0 auto; padding: 0 32px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 80px; align-items: end; }
+  .hero-eyebrow { display: inline-flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 28px; }
+  .hero-eyebrow::before { content: ''; width: 32px; height: 1px; background: var(--ink-3); }
+  .hero h1 { font-family: var(--serif); font-size: clamp(56px, 7vw, 92px); line-height: 0.96; letter-spacing: -0.035em; font-weight: 400; color: var(--ink); margin: 0; }
+  .hero h1 em { font-style: italic; font-weight: 400; color: var(--primary); }
+  .hero-lede { margin-top: 32px; font-family: var(--serif); font-size: 19px; line-height: 1.55; color: var(--ink-2); max-width: 480px; font-weight: 400; }
+  .hero-cta { margin-top: 40px; display: flex; gap: 14px; align-items: center; }
+  .hero-meta { margin-top: 64px; display: flex; gap: 48px; border-top: 1px solid var(--paper-edge); padding-top: 24px; }
+  .hero-meta-item .n { font-family: var(--serif); font-size: 32px; font-weight: 400; letter-spacing: -0.02em; color: var(--ink); line-height: 1; }
+  .hero-meta-item .l { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); margin-top: 6px; }
+
+  /* Hero stack of book covers */
+  .hero-stack { position: relative; height: 480px; perspective: 1200px; }
+  .hero-stack .cover { position: absolute; box-shadow: 0 18px 40px rgba(40,30,20,0.18), 0 4px 12px rgba(40,30,20,0.08); }
+  .hero-stack-meta { position: absolute; bottom: 0; right: 0; padding: 16px 18px; background: var(--paper); border: 1px solid var(--paper-edge); border-radius: var(--radius-card); font-size: 12px; color: var(--ink-2); box-shadow: var(--shadow-2); max-width: 240px; }
+
+  /* ── Section common ── */
+  section { padding: 96px 0; }
+  .section-head { max-width: 1280px; margin: 0 auto; padding: 0 32px; display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 56px; gap: 40px; }
+  .section-head h2 { font-family: var(--serif); font-size: clamp(32px, 4vw, 48px); font-weight: 400; letter-spacing: -0.025em; line-height: 1.05; margin: 12px 0 0; max-width: 640px; }
+  .section-head .sect-num { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  .section-head .sect-aside { max-width: 320px; color: var(--ink-3); font-size: 14px; line-height: 1.55; }
+
+  /* ── Tiers ── */
+  .tiers { background: oklch(0.94 0.012 80); }
+  .tiers-grid { max-width: 1280px; margin: 0 auto; padding: 0 32px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .tier-card { background: var(--paper); border: 1px solid var(--paper-edge); border-radius: var(--radius-card); padding: 32px 28px; display: flex; flex-direction: column; position: relative; transition: transform .2s, box-shadow .2s; }
+  .tier-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+  .tier-card.popular { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .tier-card.popular .tier-name, .tier-card.popular .tier-price, .tier-card.popular li { color: var(--paper); }
+  .tier-card.popular .tier-tag, .tier-card.popular .tier-cadence, .tier-card.popular .eyebrow { color: oklch(0.78 0.012 80); }
+  .tier-flag { position: absolute; top: -10px; left: 28px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; background: var(--primary); color: var(--paper); padding: 4px 10px; border-radius: 999px; }
+  .tier-name { font-family: var(--serif); font-size: 24px; font-weight: 500; letter-spacing: -0.015em; }
+  .tier-tag { font-size: 13px; color: var(--ink-3); margin-top: 4px; font-style: italic; font-family: var(--serif); }
+  .tier-price-row { display: flex; align-items: baseline; gap: 6px; margin: 24px 0 8px; }
+  .tier-price { font-family: var(--serif); font-size: 44px; font-weight: 400; letter-spacing: -0.025em; line-height: 1; }
+  .tier-cadence { font-size: 13px; color: var(--ink-3); }
+  .tier-limits { margin-top: 20px; padding: 16px 0; border-top: 1px solid var(--paper-edge); border-bottom: 1px solid var(--paper-edge); display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; }
+  .tier-card.popular .tier-limits { border-color: oklch(0.30 0.01 80); }
+  .tier-limit-l { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  .tier-limit-v { font-family: var(--serif); font-size: 17px; font-weight: 500; margin-top: 2px; }
+  .tier-card ul { list-style: none; padding: 0; margin: 24px 0; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .tier-card li { font-size: 13.5px; color: var(--ink-2); display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+  .tier-card li svg { flex-shrink: 0; margin-top: 3px; color: var(--primary); }
+  .tier-card.popular li svg { color: oklch(0.65 0.10 145); }
+  .tier-cta { margin-top: auto; }
+
+  /* ── Features ── */
+  .features-grid { max-width: 1280px; margin: 0 auto; padding: 0 32px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--paper-edge); border: 1px solid var(--paper-edge); border-radius: var(--radius-card); overflow: hidden; }
+  .feature { background: var(--paper); padding: 48px; display: flex; flex-direction: column; gap: 20px; min-height: 280px; position: relative; }
+  .feature-num { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--ink-3); }
+  .feature h3 { font-family: var(--serif); font-size: 28px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.1; }
+  .feature p { color: var(--ink-2); font-size: 14.5px; line-height: 1.6; max-width: 440px; margin: 0; }
+  .feature-vis { margin-top: auto; align-self: flex-start; }
+
+  /* Branches strip */
+  .branches-strip { max-width: 1280px; margin: 0 auto; padding: 0 32px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; }
+  .branch-card { border-top: 1px solid var(--ink); padding-top: 20px; }
+  .branch-card .n { font-family: var(--serif); font-size: 22px; font-weight: 500; letter-spacing: -0.015em; }
+  .branch-card .a { font-size: 12.5px; color: var(--ink-3); margin-top: 6px; }
+  .branch-card .stats { margin-top: 16px; display: flex; gap: 20px; font-size: 12px; }
+  .branch-card .stats span b { display: block; font-family: var(--serif); font-size: 18px; font-weight: 500; color: var(--ink); }
+  .branch-card .stats span { color: var(--ink-3); }
+
+  /* CTA */
+  .cta { background: var(--ink); color: var(--paper); padding: 96px 0; }
+  .cta-inner { max-width: 1280px; margin: 0 auto; padding: 0 32px; display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 64px; align-items: end; }
+  .cta h2 { color: var(--paper); font-family: var(--serif); font-size: clamp(40px, 5vw, 64px); font-weight: 400; letter-spacing: -0.03em; line-height: 1; }
+  .cta h2 em { color: oklch(0.78 0.10 80); font-style: italic; }
+  .cta p { color: oklch(0.78 0.012 80); max-width: 380px; font-size: 15px; line-height: 1.55; }
+  .cta .btn { background: var(--paper); color: var(--ink); }
+  .cta .btn:hover { background: oklch(0.92 0.02 80); }
+  .cta .btn-ghost { background: transparent; color: var(--paper); border-color: oklch(0.4 0.01 80); }
+  .cta .btn-ghost:hover { background: oklch(0.25 0.01 80); }
+
+  /* Marquee of titles */
+  .marquee { border-top: 1px solid var(--paper-edge); border-bottom: 1px solid var(--paper-edge); padding: 18px 0; overflow: hidden; background: var(--paper); }
+  .marquee-track { display: flex; gap: 56px; white-space: nowrap; animation: scroll 60s linear infinite; font-family: var(--serif); font-size: 18px; font-style: italic; color: var(--ink-2); }
+  .marquee-track span { display: inline-flex; align-items: center; gap: 56px; }
+  .marquee-track .dot { width: 4px; height: 4px; background: var(--ink-3); border-radius: 50%; }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+</style>
+{% endblock %}
 
 {% block body %}
-<div class="public-layout">
-  <!-- Navigation -->
-  <nav class="public-nav">
-    <a href="{% url 'public:home' %}" class="logo">Ætheria</a>
-    <div class="nav-links">
-      <a href="{% url 'catalog:browse' %}">Catalog</a>
-      <a href="{% url 'branches:branch_list' %}">Branches</a>
-      <a href="{% url 'memberships:plans' %}">Membership</a>
-      {% if request.user.is_authenticated %}
-      <a href="{% url 'reports:dashboard' %}" class="btn btn-primary btn-sm">Dashboard</a>
-      {% else %}
-      <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-sm">Login</a>
-      <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Join the Archive</a>
-      {% endif %}
-      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><span class="toggle-icon"></span></button>
-    </div>
-  </nav>
-
-  <!-- Hero -->
-  <section class="hero">
-    <p class="library-overline" style="margin-bottom:1rem;">DIGITAL LIBRARY</p>
-    <h1>Ætheria</h1>
-    <p>Ætheria is a digital reading room dedicated to speculative fiction, literary fantasy, and novels of the
-      extraordinary — collected for the curious mind.</p>
-    <div class="hero-actions">
-      <a href="{% url 'catalog:browse' %}" class="btn btn-primary btn-lg">Browse the Archive</a>
-      {% if not request.user.is_authenticated %}
-      <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-lg">Sign In</a>
-      <a href="{% url 'accounts:register' %}" class="btn btn-outline btn-lg">Join Free</a>
-      {% endif %}
-    </div>
-  </section>
-
-  <!-- Featured Books -->
-  <section class="section" style="background: var(--bg-secondary);">
-    <div class="section-header">
-      <h2>Featured Books</h2>
-      <p>Handpicked selections from our curated collection</p>
-    </div>
-    <div class="catalog-grid" style="max-width:1100px;margin:0 auto;">
-      {% for book in featured_books %}
-      <a href="{% url 'catalog:book_detail' slug=book.slug %}" class="catalog-card">
-        <div class="catalog-cover">
-          {% if book.cover_image %}
-          <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" />
-          {% else %}
-          <div class="catalog-cover-placeholder"><span>{{ book.title|slice:":1" }}</span></div>
-          {% endif %}
-          <div class="catalog-badge">{{ book.get_format_type_display }}</div>
-        </div>
-        <div class="catalog-info">
-          <div class="catalog-title">{{ book.title }}</div>
-          <div class="catalog-author">{{ book.authors_display|default:"Unknown" }}</div>
-        </div>
-      </a>
-      {% empty %}
-      <div class="empty-state" style="grid-column: 1/-1;">
-        <h3>No books yet</h3>
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="hero-eyebrow">Est. 1924 · Five branches · One card</div>
+      <h1>A library for the<br/><em>patient reader.</em></h1>
+      <p class="hero-lede">
+        Fourteen thousand titles, in print and pixel, across five branches in the city.
+        Browse the shelf. Borrow the book. Read it slowly, the way it was meant.
+      </p>
+      <div class="hero-cta">
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Join LibraX {% include "partials/icon.html" with name="arrowR" width="14" height="14" %}</a>
+        <a href="{% url 'catalog:browse' %}" class="btn btn-ghost btn-lg">Browse the catalog</a>
       </div>
-      {% endfor %}
-    </div>
-  </section>
-
-  <!-- Genres -->
-  {% if genres %}
-  <section class="section">
-    <div class="section-header">
-      <h2>Browse by Genre</h2>
-      <p>Find your next read by exploring our categories</p>
-    </div>
-    <div class="grid-4" style="max-width:1000px;margin:0 auto;">
-      {% for genre in genres %}
-      <a href="{% url 'catalog:browse' %}?genre={{ genre.id }}" class="card"
-        style="text-decoration:none;padding:24px;text-align:center;">
-        <div style="font-size:2rem;margin-bottom:8px;"></div>
-        <div class="fw-700">{{ genre.name }}</div>
-        <div class="text-muted text-sm">{{ genre.count }} book{{ genre.count|pluralize }}</div>
-      </a>
-      {% endfor %}
-    </div>
-  </section>
-  {% endif %}
-
-  <!-- CTA -->
-  <section class="section" style="background: var(--bg-secondary); border-top: 1px solid var(--border-primary);">
-    <h2 style="text-align:center; margin-bottom: 0.5rem;">Join the Archive</h2>
-    <p style="text-align:center; color: var(--text-muted); margin-bottom:2rem;">Become a member to access the full
-      collection — physical and digital.</p>
-    <div style="text-align:center;">
-      <a href="{% url 'memberships:plans' %}" class="btn btn-primary btn-lg">View Membership Plans</a>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="footer-grid" style="max-width:1200px;margin:0 auto;">
-      <div>
-        <h4>Aetheria</h4>
-        <p style="font-size:0.85rem;color:var(--text-muted);">A curated digital archive — physical and digital.</p>
-      </div>
-      <div>
-        <h4>Quick Links</h4>
-        <a href="{% url 'catalog:browse' %}">Browse Catalog</a>
-        <a href="{% url 'branches:branch_list' %}">Our Branches</a>
-        <a href="{% url 'memberships:plans' %}">Membership Plans</a>
-      </div>
-      <div>
-        <h4>Account</h4>
-        <a href="{% url 'accounts:login' %}">Sign In</a>
-        <a href="{% url 'accounts:register' %}">Create Account</a>
-      </div>
-      <div>
-        <h4>Support</h4>
-        <a href="{% url 'public:about' %}">About Us</a>
-        <a href="#">Contact</a>
-        <a href="#">FAQ</a>
+      <div class="hero-meta">
+        <div class="hero-meta-item"><div class="n">14,287</div><div class="l">Titles</div></div>
+        <div class="hero-meta-item"><div class="n">5</div><div class="l">Branches</div></div>
+        <div class="hero-meta-item"><div class="n">15,838</div><div class="l">Members</div></div>
+        <div class="hero-meta-item"><div class="n">1924</div><div class="l">Founded</div></div>
       </div>
     </div>
-    <div class="footer-bottom">
-      <p>&copy; 2026 Aetheria. All rights reserved.</p>
+    <div class="hero-stack">
+      {% include "partials/book_cover.html" with title="Middlemarch" author="George Eliot" tone="cream" size="lg" style="position: absolute; top: 30px; left: 0; transform: rotate(-7deg);" %}
+      {% include "partials/book_cover.html" with title="A Room of One's Own" author="Virginia Woolf" tone="sage" size="lg" style="position: absolute; top: 0; left: 180px; transform: rotate(3deg); z-index: 2;" %}
+      {% include "partials/book_cover.html" with title="Crime & Punishment" author="Dostoevsky" tone="rust" size="md" style="position: absolute; top: 280px; left: 80px; transform: rotate(-4deg);" %}
+      {% include "partials/book_cover.html" with title="Jane Eyre" author="C. Brontë" tone="plum" size="md" style="position: absolute; top: 250px; left: 240px; transform: rotate(6deg);" %}
+      <div class="hero-stack-meta">
+        <div class="eyebrow" style="margin-bottom: 6px;">Currently borrowed</div>
+        <div style="font-family: var(--serif); font-size: 16px;">Middlemarch · George Eliot</div>
+        <div style="font-size: 12px; color: var(--ink-3); margin-top: 4px;">3,218 readers this year</div>
+      </div>
     </div>
-  </footer>
+  </div>
+</section>
+
+<!-- Marquee -->
+<div class="marquee">
+  <div class="marquee-track">
+    {% for _ in "12" %}
+      <span>
+        Middlemarch · Eliot<span class="dot"></span>
+        The Waves · Woolf<span class="dot"></span>
+        Walden · Thoreau<span class="dot"></span>
+        Frankenstein · Shelley<span class="dot"></span>
+        The Republic · Plato<span class="dot"></span>
+        Jane Eyre · Brontë<span class="dot"></span>
+        The Souls of Black Folk · Du Bois<span class="dot"></span>
+        Madame Bovary · Flaubert<span class="dot"></span>
+        Beowulf · Anonymous<span class="dot"></span>
+        A Room of One's Own · Woolf<span class="dot"></span>
+        The Awakening · Chopin<span class="dot"></span>
+      </span>
+    {% endfor %}
+  </div>
 </div>
+
+<!-- Features -->
+<section id="features">
+  <div class="section-head">
+    <div>
+      <div class="sect-num">§ 01 — What we do</div>
+      <h2>Print or pixel.<br/>One catalog, one card.</h2>
+    </div>
+    <div class="sect-aside">
+      LibraX runs the way a good library should: a careful catalog, a knowledgeable
+      staff, and the freedom to read whichever way the day allows.
+    </div>
+  </div>
+  <div class="features-grid">
+    <div class="feature">
+      <div class="feature-num">01 / 04</div>
+      <h3>Physical rentals at five branches</h3>
+      <p>Every title in the catalog can be reserved at the branch nearest you, or held for inter-branch courier delivery within 48 hours.</p>
+      <div class="feature-vis" style="display: flex; gap: 8px;">
+        {% include "partials/book_cover.html" with title="·" author="·" tone="cream" size="xs" %}
+        {% include "partials/book_cover.html" with title="·" author="·" tone="sage" size="xs" %}
+        {% include "partials/book_cover.html" with title="·" author="·" tone="rust" size="xs" %}
+        {% include "partials/book_cover.html" with title="·" author="·" tone="ink" size="xs" %}
+        {% include "partials/book_cover.html" with title="·" author="·" tone="plum" size="xs" %}
+      </div>
+    </div>
+    <div class="feature">
+      <div class="feature-num">02 / 04</div>
+      <h3>Digital reading, in-browser</h3>
+      <p>Read online without downloading, or take EPUB / PDF / MOBI files for offline use. Bookmarks and notes sync across all devices.</p>
+      <div class="feature-vis" style="display: flex; gap: 12px; align-items: center; font-family: var(--mono); font-size: 11px; color: var(--ink-3);">
+        <span style="padding: 4px 10px; border: 1px solid var(--paper-edge); border-radius: 4px;">EPUB</span>
+        <span style="padding: 4px 10px; border: 1px solid var(--paper-edge); border-radius: 4px;">PDF</span>
+        <span style="padding: 4px 10px; border: 1px solid var(--paper-edge); border-radius: 4px;">MOBI</span>
+        <span style="padding: 4px 10px; border: 1px solid var(--paper-edge); border-radius: 4px;">TXT</span>
+      </div>
+    </div>
+    <div class="feature">
+      <div class="feature-num">03 / 04</div>
+      <h3>Five branches, one card</h3>
+      <p>Borrow at Tideview, return at Old Square. Every branch shares one inventory and one membership — no transfers, no fees, no fuss.</p>
+      <div class="feature-vis" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--ink-2);">
+        <div style="display: flex; justify-content: space-between; min-width: 240px; font-family: var(--mono); font-size: 11.5px;"><span>— TIDEVIEW</span><span style="color: var(--ink-3);">14 Pier Lane</span></div>
+        <div style="display: flex; justify-content: space-between; min-width: 240px; font-family: var(--mono); font-size: 11.5px;"><span>— LOWELL HILL</span><span style="color: var(--ink-3);">2 Park Crescent</span></div>
+        <div style="display: flex; justify-content: space-between; min-width: 240px; font-family: var(--mono); font-size: 11.5px;"><span>— NORTHGATE</span><span style="color: var(--ink-3);">88 Gable Road</span></div>
+        <div style="display: flex; justify-content: space-between; min-width: 240px; font-family: var(--mono); font-size: 11.5px;"><span>— RIVERBEND</span><span style="color: var(--ink-3);">21 Mill Stair</span></div>
+        <div style="display: flex; justify-content: space-between; min-width: 240px; font-family: var(--mono); font-size: 11.5px;"><span>— OLD SQUARE</span><span style="color: var(--ink-3);">5 Founders Sq.</span></div>
+      </div>
+    </div>
+    <div class="feature">
+      <div class="feature-num">04 / 04</div>
+      <h3>Reading recommendations, by hand</h3>
+      <p>Every Gold and Premium member gets curated suggestions from a real librarian — three titles a month, chosen against your reading history.</p>
+      <div class="feature-vis" style="display: flex; gap: 6px; align-items: flex-end;">
+        {% include "partials/book_cover.html" with title="The Waves" author="Woolf" tone="sky" size="sm" %}
+        {% include "partials/book_cover.html" with title="Walden" author="Thoreau" tone="sage" size="sm" %}
+        {% include "partials/book_cover.html" with title="The Republic" author="Plato" tone="sand" size="sm" %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Tiers -->
+<section id="tiers" class="tiers">
+  <div class="section-head">
+    <div>
+      <div class="sect-num">§ 02 — Membership</div>
+      <h2>Four ways to read with us.</h2>
+    </div>
+    <div class="sect-aside">
+      Cancel any time. All paid tiers include a 30-day trial. Switch up or down at the start of any billing cycle.
+    </div>
+  </div>
+  <div class="tiers-grid">
+    <div class="tier-card">
+      <div class="tier-name">Free</div>
+      <div class="tier-tag">For the curious browser.</div>
+      <div class="tier-price-row"><span class="tier-price">$0</span><span class="tier-cadence">/ forever</span></div>
+      <div class="tier-limits">
+        <div><div class="tier-limit-l">Rentals</div><div class="tier-limit-v">1</div></div>
+        <div><div class="tier-limit-l">Loan term</div><div class="tier-limit-v">7 days</div></div>
+        <div><div class="tier-limit-l">Digital</div><div class="tier-limit-v">2</div></div>
+        <div><div class="tier-limit-l">Late fees</div><div class="tier-limit-v">Standard</div></div>
+      </div>
+      <ul>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>1 physical rental at a time</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>2 digital loans / month</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>7-day rental period</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Branch reservations</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Standard fine schedule</span></li>
+      </ul>
+      <a href="{% url 'accounts:register' %}" class="btn btn-ghost tier-cta">Start free</a>
+    </div>
+
+    <div class="tier-card">
+      <div class="tier-name">Silver</div>
+      <div class="tier-tag">For the regular reader.</div>
+      <div class="tier-price-row"><span class="tier-price">$6</span><span class="tier-cadence">/ month</span></div>
+      <div class="tier-limits">
+        <div><div class="tier-limit-l">Rentals</div><div class="tier-limit-v">3</div></div>
+        <div><div class="tier-limit-l">Loan term</div><div class="tier-limit-v">14 days</div></div>
+        <div><div class="tier-limit-l">Digital</div><div class="tier-limit-v">6</div></div>
+        <div><div class="tier-limit-l">Late fees</div><div class="tier-limit-v">−25%</div></div>
+      </div>
+      <ul>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>3 physical rentals at a time</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>6 digital loans / month</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>14-day rental period</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>One free renewal</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>25% off late fees</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Inter-branch holds</span></li>
+      </ul>
+      <a href="{% url 'accounts:register' %}" class="btn btn-ghost tier-cta">Choose Silver</a>
+    </div>
+
+    <div class="tier-card popular">
+      <div class="tier-flag">Most chosen</div>
+      <div class="tier-name">Gold</div>
+      <div class="tier-tag">For the working library.</div>
+      <div class="tier-price-row"><span class="tier-price">$12</span><span class="tier-cadence">/ month</span></div>
+      <div class="tier-limits">
+        <div><div class="tier-limit-l">Rentals</div><div class="tier-limit-v">6</div></div>
+        <div><div class="tier-limit-l">Loan term</div><div class="tier-limit-v">21 days</div></div>
+        <div><div class="tier-limit-l">Digital</div><div class="tier-limit-v">Unlimited</div></div>
+        <div><div class="tier-limit-l">Late fees</div><div class="tier-limit-v">−50%</div></div>
+      </div>
+      <ul>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>6 physical rentals at a time</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Unlimited digital loans</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>21-day rental period</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Two free renewals</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>50% off late fees</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Priority holds & reservations</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Curated monthly recommendations</span></li>
+      </ul>
+      <a href="{% url 'accounts:register' %}" class="btn tier-cta">Choose Gold</a>
+    </div>
+
+    <div class="tier-card">
+      <div class="tier-name">Premium</div>
+      <div class="tier-tag">For the serious collector.</div>
+      <div class="tier-price-row"><span class="tier-price">$24</span><span class="tier-cadence">/ month</span></div>
+      <div class="tier-limits">
+        <div><div class="tier-limit-l">Rentals</div><div class="tier-limit-v">12</div></div>
+        <div><div class="tier-limit-l">Loan term</div><div class="tier-limit-v">30 days</div></div>
+        <div><div class="tier-limit-l">Digital</div><div class="tier-limit-v">Unlimited</div></div>
+        <div><div class="tier-limit-l">Late fees</div><div class="tier-limit-v">Waived</div></div>
+      </div>
+      <ul>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>12 physical rentals at a time</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Unlimited digital loans</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>30-day rental period</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Unlimited renewals</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Late fees waived</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>First-access to new acquisitions</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Personal librarian consultation</span></li>
+        <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Inter-branch courier delivery</span></li>
+      </ul>
+      <a href="{% url 'accounts:register' %}" class="btn btn-ghost tier-cta">Choose Premium</a>
+    </div>
+  </div>
+</section>
+
+<!-- Branches -->
+<section id="branches">
+  <div class="section-head">
+    <div>
+      <div class="sect-num">§ 03 — Where we are</div>
+      <h2>Five branches, one inventory.</h2>
+    </div>
+    <div class="sect-aside">
+      Hours: Mon–Fri 9–21, Sat 10–18, Sun 11–17. Inter-branch courier runs daily at 11:00 and 16:00.
+    </div>
+  </div>
+  <div class="branches-strip">
+    <div class="branch-card"><div class="n">Tideview</div><div class="a">14 Pier Lane</div><div class="stats"><span><b class="tabular">6,840</b>copies</span><span><b class="tabular">4,218</b>members</span></div></div>
+    <div class="branch-card"><div class="n">Lowell Hill</div><div class="a">2 Park Crescent</div><div class="stats"><span><b class="tabular">4,920</b>copies</span><span><b class="tabular">3,104</b>members</span></div></div>
+    <div class="branch-card"><div class="n">Northgate</div><div class="a">88 Gable Road</div><div class="stats"><span><b class="tabular">5,210</b>copies</span><span><b class="tabular">2,870</b>members</span></div></div>
+    <div class="branch-card"><div class="n">Riverbend</div><div class="a">21 Mill Stair</div><div class="stats"><span><b class="tabular">3,640</b>copies</span><span><b class="tabular">2,156</b>members</span></div></div>
+    <div class="branch-card"><div class="n">Old Square</div><div class="a">5 Founders Sq.</div><div class="stats"><span><b class="tabular">5,980</b>copies</span><span><b class="tabular">3,490</b>members</span></div></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="cta-inner">
+    <h2>Read more.<br/>Read <em>better</em>.</h2>
+    <div>
+      <p>Join 15,800 members who read with intention. The first month is free, and so are the recommendations.</p>
+      <div style="margin-top: 32px; display: flex; gap: 12px;">
+        <a href="{% url 'accounts:register' %}" class="btn btn-lg">Create your account</a>
+        <a href="{% url 'catalog:browse' %}" class="btn btn-ghost btn-lg">Browse first</a>
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}

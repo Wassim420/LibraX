@@ -1,0 +1,13 @@
+{% with s=size|default:22 %}
+<a href="{% url 'public:home' %}" style="display: inline-flex; align-items: center; gap: 10px; color: {% if dark %}#FAF7F1{% else %}var(--ink){% endif %}; text-decoration: none;">
+  <svg width="{{ s|add:2 }}" height="{{ s|add:2 }}" viewBox="0 0 26 26" fill="none">
+    <rect x="2" y="3" width="4.5" height="20" rx="0.5" fill="currentColor" opacity="0.85"/>
+    <rect x="7.5" y="6" width="4.5" height="17" rx="0.5" fill="var(--primary)"/>
+    <rect x="13" y="3" width="4.5" height="20" rx="0.5" fill="currentColor" opacity="0.55"/>
+    <rect x="18.5" y="8" width="4.5" height="15" rx="0.5" fill="currentColor" opacity="0.85"/>
+  </svg>
+  <span style="font-family: var(--serif); font-size: {{ s }}px; font-weight: 500; letter-spacing: -0.025em; line-height: 1;">
+    Libra<span style="font-style: italic; font-weight: 400;">X</span>
+  </span>
+</a>
+{% endwith %}

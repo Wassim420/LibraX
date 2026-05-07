@@ -1,0 +1,57 @@
+<footer class="site-footer">
+  <div class="container" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 48px; padding: 64px 32px 32px;">
+    <div>
+      {% include "partials/logo.html" with size=22 %}
+      <p style="margin-top: 16px; color: var(--ink-3); max-width: 280px; font-size: 13.5px; line-height: 1.55;">
+        A hybrid library for the patient reader. Five branches, fourteen thousand titles, one card.
+      </p>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom: 16px;">Catalog</div>
+      <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+        <li><a href="{% url 'catalog:browse' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">New arrivals</a></li>
+        <li><a href="{% url 'catalog:browse' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Most borrowed</a></li>
+        <li><a href="{% url 'catalog:browse' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Staff picks</a></li>
+        <li><a href="{% url 'catalog:browse' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Audiobooks</a></li>
+        <li><a href="{% url 'catalog:browse' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Periodicals</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom: 16px;">Membership</div>
+      <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+        <li><a href="{% url 'memberships:plans' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Free</a></li>
+        <li><a href="{% url 'memberships:plans' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Silver</a></li>
+        <li><a href="{% url 'memberships:plans' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Gold</a></li>
+        <li><a href="{% url 'memberships:plans' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Premium</a></li>
+        <li><a href="{% url 'memberships:plans' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Compare tiers</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom: 16px;">Branches</div>
+      <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+        <li><a href="{% url 'branches:branch_list' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Tideview</a></li>
+        <li><a href="{% url 'branches:branch_list' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Lowell Hill</a></li>
+        <li><a href="{% url 'branches:branch_list' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Northgate</a></li>
+        <li><a href="{% url 'branches:branch_list' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Riverbend</a></li>
+        <li><a href="{% url 'branches:branch_list' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Old Square</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom: 16px;">About</div>
+      <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px;">
+        <li><a href="{% url 'public:about' %}" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Our story</a></li>
+        <li><a href="#" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Press</a></li>
+        <li><a href="#" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Careers</a></li>
+        <li><a href="#" style="font-size: 13.5px; text-decoration: none; color: var(--ink-2);">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container" style="border-top: 1px solid var(--paper-edge); padding: 20px 32px; display: flex; justify-content: space-between; align-items: center;">
+    <div class="mono" style="font-size: 11px; color: var(--ink-3);">© 2026 LIBRAX COOPERATIVE · ISSN 2945-0001</div>
+    <div style="display: flex; gap: 24px; font-size: 12px; color: var(--ink-3);">
+      <a href="#" style="text-decoration: none;">Terms</a>
+      <a href="#" style="text-decoration: none;">Privacy</a>
+      <a href="#" style="text-decoration: none;">Cookies</a>
+    </div>
+  </div>
+</footer>

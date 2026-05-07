@@ -35,6 +35,7 @@ PROJECT_APPS = [
     'reviews',
     'reports',
     'public',
+    'digital',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + PROJECT_APPS
@@ -115,3 +116,9 @@ LIBRAX_CONFIG = {
     'RESERVATION_EXPIRY_HOURS': 48,
     'REMINDER_DAYS_BEFORE_DUE': 3,
 }
+
+# Digital Library Config
+GOOGLE_BOOKS_API_KEY = os.environ.get('GOOGLE_BOOKS_API_KEY', '')
+GUTENBERG_RAPIDAPI_KEY = os.environ.get('GUTENBERG_RAPIDAPI_KEY', '')
+DIGITAL_BOOKS_CACHE_TTL = 3600  # 1 hour
+DIGITAL_BOOKS_PAGE_SIZE = 25

@@ -1,1 +1,80 @@
-{% extends "dashboard/base.html" %}{% block page_title %}Membership Plans{% endblock %}{% block content %}<div class="plans-grid">{% for plan in plans %}<div class="plan-card {% if plan.is_popular %}popular{% endif %}"><div class="plan-name" style="color:{{ plan.color }};">{{ plan.name }}</div><div class="plan-price">{{ plan.price_monthly }}<span> MAD/mo</span></div><p class="text-muted text-sm mb-16">{{ plan.description }}</p><ul class="plan-features"><li>{{ plan.max_physical_rentals }} physical rentals</li><li>{% if plan.max_digital_reads == 0 %}Unlimited{% else %}{{ plan.max_digital_reads }}{% endif %} digital reads/month</li><li>{{ plan.max_downloads_per_month }} downloads/month</li>{% if plan.can_reserve %}<li>Book reservations</li>{% endif %}{% if plan.priority_reservation %}<li>Priority reservations</li>{% endif %}{% for feature in plan.features %}<li>{{ feature }}</li>{% endfor %}</ul>{% if request.user.is_authenticated %}{% if current_membership and current_membership.plan == plan %}<button class="btn btn-secondary w-full" disabled>Current Plan</button>{% else %}<a href="{% url 'memberships:subscribe' plan_id=plan.pk %}" class="btn btn-primary w-full">{% if current_membership %}Upgrade{% else %}Subscribe{% endif %}</a>{% endif %}{% else %}<a href="{% url 'accounts:register' %}" class="btn btn-primary w-full">Get Started</a>{% endif %}</div>{% endfor %}</div>{% endblock %}
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block page_title %}Membership Plans{% endblock %}
+{% block page_subtitle %}Choose the perfect tier for your reading habits.{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<style>
+  /* ── Tiers ── */
+  .tiers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 32px; }
+  .tier-card { background: var(--paper); border: 1px solid var(--paper-edge); border-radius: var(--radius-card); padding: 32px 28px; display: flex; flex-direction: column; position: relative; transition: transform .2s, box-shadow .2s; }
+  .tier-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); }
+  .tier-card.popular { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .tier-card.popular .tier-name, .tier-card.popular .tier-price, .tier-card.popular li { color: var(--paper); }
+  .tier-card.popular .tier-tag, .tier-card.popular .tier-cadence, .tier-card.popular .eyebrow { color: oklch(0.78 0.012 80); }
+  .tier-flag { position: absolute; top: -10px; left: 28px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; background: var(--primary); color: var(--paper); padding: 4px 10px; border-radius: 999px; }
+  .tier-name { font-family: var(--serif); font-size: 24px; font-weight: 500; letter-spacing: -0.015em; }
+  .tier-tag { font-size: 13px; color: var(--ink-3); margin-top: 4px; font-style: italic; font-family: var(--serif); line-height: 1.4; min-height: 36px; }
+  .tier-price-row { display: flex; align-items: baseline; gap: 6px; margin: 24px 0 8px; }
+  .tier-price { font-family: var(--serif); font-size: 44px; font-weight: 400; letter-spacing: -0.025em; line-height: 1; }
+  .tier-cadence { font-size: 13px; color: var(--ink-3); }
+  .tier-limits { margin-top: 20px; padding: 16px 0; border-top: 1px solid var(--paper-edge); border-bottom: 1px solid var(--paper-edge); display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; }
+  .tier-card.popular .tier-limits { border-color: oklch(0.30 0.01 80); }
+  .tier-limit-l { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  .tier-limit-v { font-family: var(--serif); font-size: 17px; font-weight: 500; margin-top: 2px; }
+  .tier-card ul { list-style: none; padding: 0; margin: 24px 0; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .tier-card li { font-size: 13.5px; color: var(--ink-2); display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+  .tier-card li svg { flex-shrink: 0; margin-top: 3px; color: var(--primary); }
+  .tier-card.popular li svg { color: oklch(0.65 0.10 145); }
+  .tier-cta { margin-top: auto; width: 100%; display: flex; justify-content: center; align-items: center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tiers-grid">
+  {% for plan in plans %}
+  <div class="tier-card {% if plan.is_popular %}popular{% endif %}">
+    {% if plan.is_popular %}
+    <div class="tier-flag">Most chosen</div>
+    {% endif %}
+    
+    <div class="tier-name">{{ plan.name }}</div>
+    <div class="tier-tag">{{ plan.description|truncatechars:60 }}</div>
+    
+    <div class="tier-price-row">
+      <span class="tier-price">{% if plan.price_monthly == 0 %}Free{% else %}{{ plan.price_monthly|floatformat:0 }} MAD{% endif %}</span>
+      <span class="tier-cadence">{% if plan.price_monthly > 0 %}/ month{% else %}/ forever{% endif %}</span>
+    </div>
+    
+    <div class="tier-limits">
+      <div><div class="tier-limit-l">Rentals</div><div class="tier-limit-v">{{ plan.max_physical_rentals }}</div></div>
+      <div><div class="tier-limit-l">Loan term</div><div class="tier-limit-v">14 days</div></div>
+      <div><div class="tier-limit-l">Digital</div><div class="tier-limit-v">{% if plan.max_digital_reads == 0 %}Unlimited{% else %}{{ plan.max_digital_reads }}{% endif %}</div></div>
+      <div><div class="tier-limit-l">Downloads</div><div class="tier-limit-v">{{ plan.max_downloads_per_month }}</div></div>
+    </div>
+    
+    <ul>
+      <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>{{ plan.max_physical_rentals }} physical rentals at a time</span></li>
+      <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>{% if plan.max_digital_reads == 0 %}Unlimited{% else %}{{ plan.max_digital_reads }}{% endif %} digital loans / month</span></li>
+      {% if plan.can_reserve %}<li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Branch reservations</span></li>{% endif %}
+      {% if plan.priority_reservation %}<li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>Priority holds & reservations</span></li>{% endif %}
+      {% for feature in plan.features %}
+      <li>{% include "partials/icon.html" with name="check" width="14" height="14" %}<span>{{ feature }}</span></li>
+      {% endfor %}
+    </ul>
+    
+    {% if request.user.is_authenticated %}
+      {% if current_membership and current_membership.plan == plan %}
+        <button class="btn btn-secondary tier-cta" style="opacity: 0.7;" disabled>Current Plan</button>
+      {% else %}
+        <a href="{% url 'memberships:subscribe' plan_id=plan.pk %}" class="btn {% if not plan.is_popular %}btn-ghost{% endif %} tier-cta">{% if current_membership %}Switch to {{ plan.name }}{% else %}Choose {{ plan.name }}{% endif %}</a>
+      {% endif %}
+    {% else %}
+      <a href="{% url 'accounts:register' %}" class="btn {% if not plan.is_popular %}btn-ghost{% endif %} tier-cta">Get Started</a>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

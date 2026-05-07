@@ -1,0 +1,8 @@
+{% with w=140 fs=14 %}
+  {% if size == 'xs' %}{% with w=56 fs=9 %}{% include "partials/_book_cover_inner.html" %}{% endwith %}
+  {% elif size == 'sm' %}{% with w=96 fs=11 %}{% include "partials/_book_cover_inner.html" %}{% endwith %}
+  {% elif size == 'lg' %}{% with w=200 fs=18 %}{% include "partials/_book_cover_inner.html" %}{% endwith %}
+  {% elif size == 'xl' %}{% with w=280 fs=24 %}{% include "partials/_book_cover_inner.html" %}{% endwith %}
+  {% else %}{% include "partials/_book_cover_inner.html" %}
+  {% endif %}
+{% endwith %}

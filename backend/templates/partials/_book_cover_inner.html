@@ -1,0 +1,14 @@
+{% if book and book.cover_image %}
+  <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" style="width: {{ w }}px; height: 100%; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--paper-edge);">
+{% else %}
+  <div class="cover tone-{{ tone|default:'cream' }}" style="width: {{ w }}px; {% if style %}{{ style }}{% endif %}">
+    <div style="display: flex; flex-direction: column;">
+      <div class="eyebrow" style="font-size: {% if fs < 14 %}8{% else %}10{% endif %}px; color: currentColor; opacity: 0.55;">LibraX</div>
+    </div>
+    <div class="cover-title" style="font-size: {{ fs }}px;">{% if book %}{{ book.title }}{% else %}{{ title }}{% endif %}</div>
+    <div>
+      <div class="cover-rule"></div>
+      <div class="cover-author" style="font-size: {% if fs < 14 %}8{% else %}9{% endif %}px;">{% if book %}{{ book.authors_display }}{% else %}{{ author }}{% endif %}</div>
+    </div>
+  </div>
+{% endif %}

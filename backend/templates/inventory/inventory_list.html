@@ -1,1 +1,77 @@
-{% extends "dashboard/base.html" %}{% block page_title %}Inventory{% endblock %}{% block content %}<div class="d-flex justify-between align-center mb-16"><form method="get" class="d-flex gap-8"><input type="text" name="q" class="form-input" placeholder="Search..." value="{{ request.GET.q|default:'' }}" style="width:200px;"><select name="status" class="form-input" style="width:150px;"><option value="">All Status</option>{% for val, label in status_choices %}<option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button type="submit" class="btn btn-primary btn-sm">Filter</button></form><a href="{% url 'inventory:copy_add' %}" class="btn btn-primary">+ Add Copy</a></div><div class="card"><div class="table-container"><table><thead><tr><th>Book</th><th>Barcode</th><th>Branch</th><th>Location</th><th>Condition</th><th>Status</th><th>Actions</th></tr></thead><tbody>{% for copy in copies %}<tr><td class="fw-600">{{ copy.book.title|truncatechars:30 }}</td><td class="text-muted">{{ copy.barcode }}</td><td>{{ copy.branch.code }}</td><td>{{ copy.shelf_location|default:"—" }}</td><td><span class="badge {% if copy.condition == 'new' %}badge-success{% elif copy.condition == 'good' %}badge-info{% elif copy.condition == 'damaged' %}badge-danger{% else %}badge-neutral{% endif %}">{{ copy.get_condition_display }}</span></td><td><span class="badge {% if copy.status == 'available' %}badge-success{% elif copy.status == 'rented' %}badge-warning{% else %}badge-neutral{% endif %}">{{ copy.get_status_display }}</span></td><td><a href="{% url 'inventory:copy_edit' pk=copy.pk %}" class="btn btn-sm btn-secondary">Edit</a></td></tr>{% empty %}<tr><td colspan="7" class="text-center text-muted">No inventory found</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block page_title %}Inventory{% endblock %}
+{% block page_subtitle %}Manage physical book copies across all branches.{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-between align-center mb-24">
+  <form method="get" class="d-flex gap-8">
+    <input type="text" name="q" class="input" placeholder="Search title or barcode..." value="{{ request.GET.q|default:'' }}" style="width:240px;">
+    <select name="status" class="input" style="width:150px;">
+      <option value="">All Statuses</option>
+      {% for val, label in status_choices %}
+        <option value="{{ val }}" {% if request.GET.status == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+  </form>
+  <a href="{% url 'inventory:copy_add' %}" class="btn btn-primary">+ Add Copy</a>
+</div>
+
+<div class="panel">
+  <div class="panel-h">
+    <h2>All Book Copies</h2>
+  </div>
+  <div class="panel-body">
+    <div class="acq-head" style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 100px 100px; padding: 11px 22px; background: var(--paper-2); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3);">
+      <div>Book Title</div>
+      <div>Barcode</div>
+      <div>Branch / Location</div>
+      <div>Condition</div>
+      <div>Status</div>
+      <div style="text-align: right;">Actions</div>
+    </div>
+    {% for copy in copies %}
+    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 100px 100px; padding: 14px 22px; border-bottom: 1px solid var(--paper-edge); align-items: center;">
+      <div style="font-family: var(--serif); font-weight: 500; font-size: 15px;">{{ copy.book.title|truncatechars:40 }}</div>
+      <div style="font-family: var(--mono); font-size: 13px; color: var(--ink-2);">{{ copy.barcode }}</div>
+      <div>
+        <div style="font-size: 13px;">{{ copy.branch.code }}</div>
+        <div style="font-size: 12px; color: var(--ink-3); margin-top: 2px;">{{ copy.shelf_location|default:"—" }}</div>
+      </div>
+      <div>
+        {% if copy.condition == 'new' %}
+          <span class="badge" style="background: oklch(0.55 0.09 145); color: var(--paper);">New</span>
+        {% elif copy.condition == 'good' %}
+          <span class="badge" style="background: var(--paper-2); color: var(--ink-2);">Good</span>
+        {% elif copy.condition == 'damaged' %}
+          <span class="badge" style="background: var(--rust); color: var(--paper);">Damaged</span>
+        {% else %}
+          <span class="badge" style="background: var(--paper-edge); color: var(--ink-3);">{{ copy.get_condition_display }}</span>
+        {% endif %}
+      </div>
+      <div>
+        {% if copy.status == 'available' %}
+          <span class="badge" style="background: oklch(0.55 0.09 145); color: var(--paper);">Available</span>
+        {% elif copy.status == 'rented' %}
+          <span class="badge" style="background: #f59e0b; color: var(--paper);">Rented</span>
+        {% else %}
+          <span class="badge" style="background: var(--paper-edge); color: var(--ink-3);">{{ copy.get_status_display }}</span>
+        {% endif %}
+      </div>
+      <div style="text-align: right;">
+        <a href="{% url 'inventory:copy_edit' pk=copy.pk %}" class="btn btn-sm btn-ghost">Edit</a>
+      </div>
+    </div>
+    {% empty %}
+    <div style="padding: 48px; text-align: center; color: var(--ink-3);">No inventory found.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

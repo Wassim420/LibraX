@@ -6,6 +6,7 @@ from django.conf import settings
 urlpatterns = [
     path('admin/', admin.site.urls),
 
+
     # Public pages
     path('', include('public.urls')),
 
@@ -44,6 +45,9 @@ urlpatterns = [
 
     # Reviews
     path('reviews/', include('reviews.urls')),
+
+    # Digital Library
+    path('digital/', include('digital.urls')),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

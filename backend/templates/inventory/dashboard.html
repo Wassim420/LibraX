@@ -1,1 +1,47 @@
-{% extends "dashboard/base.html" %}{% block page_title %}Inventory Dashboard{% endblock %}{% block content %}<div class="stats-grid"><div class="stat-card"><div><div class="stat-label">Total Copies</div><div class="stat-value">{{ total_copies }}</div></div></div><div class="stat-card"><div><div class="stat-label">Available</div><div class="stat-value">{{ available_copies }}</div></div></div></div><h3 class="mb-16">By Branch</h3><div class="card mb-24"><div class="table-container"><table><thead><tr><th>Branch</th><th>Total</th><th>Available</th><th>Rented</th></tr></thead><tbody>{% for b in branches %}<tr><td class="fw-600">{{ b.name }}</td><td>{{ b.total_copies }}</td><td><span class="badge badge-success">{{ b.available_count }}</span></td><td><span class="badge badge-warning">{{ b.rented_count }}</span></td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block page_title %}Inventory Dashboard{% endblock %}
+{% block page_subtitle %}Manage physical copies across all branches.{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="stats-row">
+  <div class="stat">
+    <div class="stat-label">Total Copies</div>
+    <div class="stat-value tabular">{{ total_copies }}</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Available Now</div>
+    <div class="stat-value tabular">{{ available_copies }}</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-h">
+    <h2>Inventory by Branch</h2>
+  </div>
+  <div class="panel-body">
+    <div class="acq-head" style="display: grid; grid-template-columns: 1fr 100px 100px 100px; padding: 11px 22px; background: var(--paper-2); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3);">
+      <div>Branch</div>
+      <div>Total</div>
+      <div>Available</div>
+      <div>Rented</div>
+    </div>
+    {% for b in branches %}
+    <div style="display: grid; grid-template-columns: 1fr 100px 100px 100px; padding: 14px 22px; border-bottom: 1px solid var(--paper-edge); align-items: center;">
+      <div style="font-family: var(--serif); font-weight: 500;">{{ b.name }}</div>
+      <div class="tabular">{{ b.total_copies }}</div>
+      <div class="tabular" style="color: oklch(0.55 0.09 145);">{{ b.available_count }}</div>
+      <div class="tabular" style="color: oklch(0.65 0.13 40);">{{ b.rented_count }}</div>
+    </div>
+    {% empty %}
+    <div style="padding: 24px; text-align: center; color: var(--ink-3);">No branches configured.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

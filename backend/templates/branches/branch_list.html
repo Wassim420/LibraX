@@ -1,1 +1,43 @@
-{% extends "dashboard/base.html" %}{% block page_title %}Library Branches{% endblock %}{% block content %}<div class="grid-3">{% for branch in branches %}<div class="card"><div class="card-body"><h3>{{ branch.name }}</h3><p class="text-muted text-sm">{{ branch.code }} · {{ branch.city }}</p><p class="text-sm mt-8">{{ branch.address }}</p><div class="d-flex gap-8 mt-16"><span class="badge badge-success">{{ branch.available_books }} available</span><span class="badge badge-neutral">{{ branch.total_books }} total</span></div><a href="{% url 'branches:branch_detail' pk=branch.pk %}" class="btn btn-sm btn-outline mt-16 w-full">View Details</a></div></div>{% empty %}<div class="empty-state" style="grid-column:1/-1;"><h3>No branches yet</h3></div>{% endfor %}</div>{% endblock %}
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block page_title %}Library Branches{% endblock %}
+{% block page_subtitle %}Manage physical library locations and branch inventory.{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-h">
+    <h2>All Branches</h2>
+  </div>
+  <div class="panel-body">
+    <div class="acq-head" style="display: grid; grid-template-columns: 1.5fr 1fr 1fr 120px; padding: 11px 22px; background: var(--paper-2); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3);">
+      <div>Branch Name</div>
+      <div>Location Code</div>
+      <div>Inventory</div>
+      <div style="text-align: right;">Action</div>
+    </div>
+    {% for branch in branches %}
+    <div style="display: grid; grid-template-columns: 1.5fr 1fr 1fr 120px; padding: 14px 22px; border-bottom: 1px solid var(--paper-edge); align-items: center;">
+      <div>
+        <div style="font-family: var(--serif); font-weight: 500; font-size: 16px;">{{ branch.name }}</div>
+        <div style="font-size: 13px; color: var(--ink-2); margin-top: 4px;">{{ branch.city }}</div>
+      </div>
+      <div style="font-family: var(--mono); font-size: 13px; color: var(--ink-2);">{{ branch.code }}</div>
+      <div>
+        <div style="font-size: 13px;"><span style="color: oklch(0.55 0.09 145); font-weight: 500;">{{ branch.available_books }}</span> / {{ branch.total_books }} available</div>
+      </div>
+      <div style="text-align: right;">
+        <a href="{% url 'branches:branch_detail' pk=branch.pk %}" class="btn btn-sm btn-ghost">View Details</a>
+      </div>
+    </div>
+    {% empty %}
+    <div style="padding: 48px; text-align: center; color: var(--ink-3);">No branches configured.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

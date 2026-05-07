@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Reading Gutenberg Book {{ book_id }} — LibraX{% endblock %}
+
+{% block extra_css %}
+<style>
+  body {
+    background: #fbfbfa;
+  }
+  .reader-container {
+    max-width: 800px;
+    margin: 48px auto 120px;
+    background: var(--paper);
+    padding: 64px;
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+    font-family: var(--serif);
+    font-size: 18px;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .reader-container pre {
+    white-space: pre-wrap;
+    font-family: var(--serif);
+    margin: 0;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="reader-container">
+  <div style="margin-bottom: 48px; border-bottom: 1px solid var(--paper-edge); padding-bottom: 24px;">
+    <a href="javascript:history.back()" style="color: var(--ink-3); text-decoration: none; font-family: var(--sans); font-size: 14px;">&#8592; Back to details</a>
+  </div>
+  
+  <pre>{{ text_content }}</pre>
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="60" viewBox="0 0 200 60" fill="none">
+  <!-- CSS for Web Fonts -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;1,400&amp;display=swap');
+    .logo-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 38px;
+      font-weight: 500;
+      fill: #0f172a;
+      letter-spacing: -0.025em;
+    }
+    .logo-x {
+      font-style: italic;
+      font-weight: 400;
+      fill: #6366f1;
+    }
+  </style>
+
+  <!-- Books / Shelf Icon -->
+  <g transform="translate(10, 10)">
+    <rect x="2" y="4" width="6" height="32" rx="1" fill="#0f172a" opacity="0.85"/>
+    <rect x="11" y="9" width="6" height="27" rx="1" fill="#6366f1"/>
+    <rect x="20" y="4" width="6" height="32" rx="1" fill="#0f172a" opacity="0.55"/>
+    <rect x="29" y="12" width="6" height="24" rx="1" fill="#0f172a" opacity="0.85"/>
+  </g>
+
+  <!-- Logo Text -->
+  <text x="60" y="42" class="logo-text">Libra<tspan class="logo-x">X</tspan></text>
+</svg>

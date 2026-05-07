@@ -1,0 +1,40 @@
+<header class="topnav">
+  <div class="topnav-inner">
+    {% include "partials/logo.html" with size=20 %}
+    <nav class="topnav-links">
+      <a href="{% url 'catalog:browse' %}" class="{% if request.resolver_match.app_name == 'catalog' %}is-active{% endif %}">Catalog</a>
+
+      <a href="{% url 'memberships:plans' %}" class="{% if request.resolver_match.app_name == 'memberships' %}is-active{% endif %}">Membership</a>
+      <a href="{% url 'branches:branch_list' %}" class="{% if request.resolver_match.app_name == 'branches' %}is-active{% endif %}">Branches</a>
+    </nav>
+    <div class="topnav-search">
+      <span class="topnav-search-ico">{% include "partials/icon.html" with name="search" width="14" height="14" %}</span>
+      <input class="topnav-search-input" placeholder="Search 14,200 titles, authors, ISBN…" />
+      <kbd class="topnav-search-kbd mono">⌘K</kbd>
+    </div>
+    <div class="topnav-actions">
+      {% if not request.user.is_authenticated %}
+        <a href="{% url 'accounts:login' %}" class="btn-link">Sign in</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Join LibraX</a>
+      {% else %}
+        <button class="topnav-iconbtn" title="Notifications" onclick="location.href='{% url 'notifications:list' %}'">
+          {% include "partials/icon.html" with name="bell" width="16" height="16" %}
+          {% if request.user.unread_notifications_count > 0 %}
+            <span class="topnav-badge mono">{{ request.user.unread_notifications_count }}</span>
+          {% endif %}
+        </button>
+        <a href="{% url 'accounts:profile' %}" class="topnav-profile">
+          <span class="avatar">{{ request.user.first_name|first|default:request.user.username|first|upper }}</span>
+          <span style="display: flex; flex-direction: column; line-height: 1.15;">
+            <span style="font-size: 12.5px; font-weight: 500;">{{ request.user.get_full_name|default:request.user.username }}</span>
+          <span style="font-size: 10.5px; color: var(--ink-3);">{{ request.user.role|title|default:'Member' }}</span>
+          </span>
+          {% include "partials/icon.html" with name="chevronD" width="11" height="11" %}
+        </a>
+        <a href="{% url 'accounts:logout' %}" class="topnav-iconbtn" title="Sign out" style="color: var(--ink-3); margin-left: 8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</header>

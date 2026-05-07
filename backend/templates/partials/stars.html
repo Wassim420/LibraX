@@ -1,0 +1,8 @@
+<span class="stars" aria-label="{{ value }} of 5 stars">
+  {% for i in "12345" %}
+    <svg width="{{ size|default:13 }}" height="{{ size|default:13 }}" viewBox="0 0 16 16">
+      <path d="M8 1.5l2.06 4.18 4.61.67-3.34 3.25.79 4.6L8 12.02 3.88 14.2l.79-4.6L1.33 6.35l4.61-.67L8 1.5z"
+        fill="{% if i|add:0 <= value %}currentColor{% else %}rgba(0,0,0,0.12){% endif %}"/>
+    </svg>
+  {% endfor %}
+</span>

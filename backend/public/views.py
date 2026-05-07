@@ -1,6 +1,8 @@
 from django.shortcuts import render
 from catalog.models import Book, Genre
 from django.db.models import Count
+import os
+from django.conf import settings
 
 
 def home_view(request):
@@ -30,3 +32,5 @@ def home_view(request):
 
 def about_view(request):
     return render(request, 'public/about.html')
+
+

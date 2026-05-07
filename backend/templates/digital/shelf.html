@@ -1,0 +1,35 @@
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}My Digital Shelf{% endblock %}
+{% block page_subtitle %}Your saved digital books from OpenLibrary, Google Books, and Gutenberg.{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-h">
+    <h2>Saved Books</h2>
+  </div>
+  <div class="panel-body" style="padding: 24px;">
+    <div class="books-grid">
+      {% for bm in bookmarks %}
+      <a class="book-card" href="{% url 'digital:detail' source=bm.book.source_api book_id=bm.book.external_id %}">
+        <div style="width: 100%; aspect-ratio: 2/3;">
+          {% if bm.book.cover_url %}
+            <img src="{{ bm.book.cover_url }}" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--paper-edge);">
+          {% else %}
+            <div style="width: 100%; height: 100%; background: var(--paper-2); display: flex; align-items: center; justify-content: center; font-family: var(--serif); color: var(--ink-3); border-radius: var(--radius-sm); border: 1px solid var(--paper-edge); padding: 12px; text-align: center;">No Cover</div>
+          {% endif %}
+        </div>
+        <div class="meta" style="margin-top: 10px;">
+          <div class="t" style="font-family: var(--serif); font-size: 15px; font-weight: 500; line-height: 1.2;">{{ bm.book.title }}</div>
+          <div class="a" style="font-size: 12px; color: var(--ink-3); margin-top: 4px;">{{ bm.book.source_api|title }}</div>
+        </div>
+      </a>
+      {% empty %}
+      <div style="grid-column: 1/-1; text-align: center; color: var(--ink-3); padding: 48px 0;">
+        You haven't saved any digital books yet. <a href="{% url 'digital:browse' %}" style="color: var(--primary);">Browse catalog</a>.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

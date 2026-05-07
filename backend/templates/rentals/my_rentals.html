@@ -1,1 +1,94 @@
-{% extends "dashboard/base.html" %}{% block page_title %}My Rentals{% endblock %}{% block content %}<h3 class="mb-16">Active Rentals</h3>{% if active_rentals %}<div class="card mb-24"><div class="table-container"><table><thead><tr><th>Book</th><th>Branch</th><th>Due Date</th><th>Status</th><th>Days Left</th><th>Actions</th></tr></thead><tbody>{% for rental in active_rentals %}<tr><td class="fw-600">{{ rental.book_copy.book.title }}</td><td>{{ rental.book_copy.branch.name }}</td><td>{{ rental.due_date|date:"M d, Y" }}</td><td><span class="badge {% if rental.is_overdue %}badge-danger{% else %}badge-success{% endif %}">{% if rental.is_overdue %}Overdue{% else %}Active{% endif %}</span></td><td>{% if rental.is_overdue %}<span style="color:var(--danger)">{{ rental.days_overdue }} days overdue</span>{% else %}{{ rental.days_remaining }} days{% endif %}</td><td>{% if rental.can_renew %}<a href="{% url 'rentals:renew' pk=rental.pk %}" class="btn btn-sm btn-outline">Renew</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>{% else %}<div class="card mb-24 p-24 text-center text-muted">No active rentals</div>{% endif %}<h3 class="mb-16">Rental History</h3><div class="card"><div class="table-container"><table><thead><tr><th>Book</th><th>Rented</th><th>Returned</th><th>Status</th></tr></thead><tbody>{% for rental in history %}<tr><td>{{ rental.book_copy.book.title }}</td><td>{{ rental.rental_date|date:"M d, Y" }}</td><td>{{ rental.return_date|date:"M d, Y"|default:"—" }}</td><td><span class="badge badge-neutral">{{ rental.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="4" class="text-center text-muted">No rental history</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}
+{% extends "dashboard/base.html" %}
+
+{% block page_title %}My Rentals{% endblock %}
+{% block page_subtitle %}Manage your current borrowed physical books and view history.{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-h">
+    <h2>Currently borrowed <span class="muted" style="font-family: var(--mono); font-size: 12px; font-weight: 400; margin-left: 8px;">{{ active_rentals|length }} ACTIVE</span></h2>
+    <a href="{% url 'catalog:browse' %}" class="btn-link">Browse more →</a>
+  </div>
+  <div class="panel-body">
+    {% for rental in active_rentals %}
+      <div class="rental-row">
+        <div style="width: 50px;">
+          {% include "partials/book_cover.html" with book=rental.book_copy.book size="xs" %}
+        </div>
+        <div>
+          <div class="info-t">{{ rental.book_copy.book.title }}</div>
+          <div class="info-a">{{ rental.book_copy.book.authors_display|default:"Unknown Author" }}</div>
+        </div>
+        <div class="due">
+          <span class="due-l">Due Date</span>
+          <span class="due-d {% if rental.is_overdue %}warn{% endif %}">{{ rental.due_date|date:"M d, Y" }}</span>
+          {% if rental.is_overdue %}
+            <span style="font-size: 12px; color: var(--rust); margin-top: 2px;">{{ rental.days_overdue }} days overdue</span>
+          {% else %}
+            <span style="font-size: 12px; color: var(--ink-3); margin-top: 2px;">{{ rental.days_remaining }} days left</span>
+          {% endif %}
+        </div>
+        <div>
+          <div style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px;">Renewals</div>
+          <div style="display: flex; align-items: center;">
+            {% for i in "12" %}
+              <span style="width: 14px; height: 4px; background: {% if forloop.counter <= rental.renewal_count %}var(--paper-3){% else %}var(--primary){% endif %}; border-radius: 2px; margin-right: 4px;"></span>
+            {% endfor %}
+            <span style="font-size: 11px; color: var(--ink-3); margin-left: 6px;">
+              {% if rental.renewal_count >= 2 %}0 left{% else %}{{ 2|add:"-"|add:rental.renewal_count }} left{% endif %}
+            </span>
+          </div>
+        </div>
+        <div style="display: flex; gap: 6px; justify-content: flex-end;">
+          {% if rental.can_renew %}
+            <form method="POST" action="{% url 'rentals:renew' pk=rental.pk %}" style="margin:0;">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-ghost btn-sm">Renew</button>
+            </form>
+          {% else %}
+            <button class="btn btn-ghost btn-sm" disabled style="opacity:0.5; cursor:not-allowed;">Renew</button>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <div style="padding: 32px 24px; text-align: center; color: var(--ink-3);">
+        You have no active rentals.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="panel" style="margin-top: 32px;">
+  <div class="panel-h">
+    <h2>Rental History</h2>
+  </div>
+  <div class="panel-body">
+    {% for rental in history %}
+      <div class="rental-row" style="grid-template-columns: 50px 1fr 180px 180px 100px;">
+        <div style="width: 40px;">
+          {% include "partials/book_cover.html" with book=rental.book_copy.book size="xs" %}
+        </div>
+        <div>
+          <div class="info-t" style="font-size: 14px;">{{ rental.book_copy.book.title }}</div>
+          <div class="info-a">{{ rental.book_copy.book.authors_display|default:"Unknown Author" }}</div>
+        </div>
+        <div class="due">
+          <span class="due-l">Rented</span>
+          <span style="font-size: 13px;">{{ rental.rental_date|date:"M d, Y" }}</span>
+        </div>
+        <div class="due">
+          <span class="due-l">Returned</span>
+          <span style="font-size: 13px;">{{ rental.return_date|date:"M d, Y"|default:"—" }}</span>
+        </div>
+        <div>
+          <span class="badge badge-neutral" style="font-size: 11px;">{{ rental.get_status_display }}</span>
+        </div>
+      </div>
+    {% empty %}
+      <div style="padding: 32px 24px; text-align: center; color: var(--ink-3);">
+        Your rental history is empty.
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

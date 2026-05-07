@@ -1,1 +1,44 @@
-{% extends "dashboard/base.html" %}{% block page_title %}Memberships{% endblock %}{% block content %}<div class="card"><div class="table-container"><table><thead><tr><th>Member</th><th>Plan</th><th>Start</th><th>End</th><th>Active</th></tr></thead><tbody>{% for m in memberships %}<tr><td>{{ m.user.get_full_name }}</td><td>{{ m.plan.name }}</td><td>{{ m.start_date|date:"M d, Y" }}</td><td>{{ m.end_date|date:"M d, Y" }}</td><td>{% if m.is_active %}<span class="badge badge-success">Yes</span>{% else %}<span class="badge badge-neutral">No</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}
+{% extends "dashboard/base.html" %}
+{% load static %}
+
+{% block page_title %}Memberships{% endblock %}
+{% block page_subtitle %}Manage all user library memberships.{% endblock %}
+
+{% block extra_css %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="panel">
+  <div class="panel-h">
+    <h2>All Memberships</h2>
+  </div>
+  <div class="panel-body">
+    <div class="acq-head" style="display: grid; grid-template-columns: 1fr 150px 120px 120px 100px; padding: 11px 22px; background: var(--paper-2); font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3);">
+      <div>Member</div>
+      <div>Plan</div>
+      <div>Start Date</div>
+      <div>End Date</div>
+      <div>Status</div>
+    </div>
+    {% for m in memberships %}
+    <div style="display: grid; grid-template-columns: 1fr 150px 120px 120px 100px; padding: 14px 22px; border-bottom: 1px solid var(--paper-edge); align-items: center;">
+      <div style="font-family: var(--serif); font-weight: 500;">{{ m.user.get_full_name|default:m.user.username }}</div>
+      <div>{{ m.plan.name }}</div>
+      <div style="font-size: 13px;">{{ m.start_date|date:"M d, Y" }}</div>
+      <div style="font-size: 13px;">{{ m.end_date|date:"M d, Y" }}</div>
+      <div>
+        {% if m.is_active %}
+          <span class="badge" style="background: oklch(0.55 0.09 145); color: var(--paper);">Active</span>
+        {% else %}
+          <span class="badge" style="background: var(--paper-edge); color: var(--ink-3);">Inactive</span>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div style="padding: 24px; text-align: center; color: var(--ink-3);">No memberships found.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

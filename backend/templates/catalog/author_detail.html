@@ -1,25 +1,74 @@
-{% extends "dashboard/base.html" %}
-{% block page_title %}{{ author.name }}{% endblock %}
-{% block page_subtitle %}{{ author.nationality }}{% endblock %}
-{% block content %}
-<div class="card mb-24">
-  <div class="card-body">
-    <p>{{ author.biography|default:"No biography available." }}</p>
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ author.name }} — LibraX{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/catalog.css' %}"/>
+<style>
+  .author-hero {
+    max-width: 1080px; margin: 0 auto;
+    padding: 64px 32px 32px;
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .author-avatar {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: var(--paper-2); color: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif); font-size: 48px; font-weight: 500;
+    margin-bottom: 24px; box-shadow: var(--shadow-2);
+  }
+  .author-hero h1 {
+    font-family: var(--serif); font-size: 48px; font-weight: 400;
+    letter-spacing: -0.025em; margin: 0 0 16px;
+  }
+  .author-hero .lede {
+    font-family: var(--serif); font-size: 18px; line-height: 1.6;
+    color: var(--ink-2); max-width: 720px;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="author-hero">
+  <div class="author-avatar">{{ author.name|first }}</div>
+  <div class="eyebrow" style="margin-bottom: 12px;">{{ author.nationality|default:"Author" }}</div>
+  <h1>{{ author.name }}</h1>
+  <div class="lede">
+    {{ author.biography|default:"No biography available for this author." }}
   </div>
 </div>
-<h3 class="mb-16">Books by {{ author.name }}</h3>
-<div class="books-grid">
-  {% for book in books %}
-  <a href="{% url 'catalog:book_detail' slug=book.slug %}" class="book-card" style="text-decoration:none;">
-    {% if book.cover_image %}
-    <img src="{{ book.cover_image.url }}" class="book-cover" alt="{{ book.title }}"/>
-    {% else %}
-    <div class="book-cover-placeholder"></div>
-    {% endif %}
-    <div class="book-info">
-      <div class="book-title">{{ book.title }}</div>
+
+<div style="max-width: 1440px; margin: 0 auto; padding: 32px 32px 120px;">
+  <div style="border-top: 1px solid var(--paper-edge); padding-top: 48px;">
+    <h2 style="font-family: var(--serif); font-size: 28px; font-weight: 400; margin-bottom: 32px; text-align: center;">Works by {{ author.name }}</h2>
+    
+    <div class="books-grid">
+      {% for book in books %}
+        <a class="book-card" href="{% url 'catalog:book_detail' book.slug %}">
+          <div style="width: 100%; aspect-ratio: 2/3;">
+            {% include "partials/book_cover.html" with book=book size="md" %}
+          </div>
+          <div class="meta" style="margin-top: 10px;">
+            <div class="t" style="font-family: var(--serif); font-size: 16px; font-weight: 500; line-height: 1.2;">{{ book.title }}</div>
+            <div class="stars" style="margin-top: 6px; display: flex; align-items: center; gap: 4px;">
+              {% include "partials/stars.html" with value=book.rating_avg|default:4 size=11 %}
+            </div>
+            <div class="av" style="font-size: 12.5px; color: var(--ink-3); margin-top: 4px;">
+              {% if book.available_copies > 0 %}
+                <span class="status-dot avail" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: oklch(0.55 0.09 145); margin-right: 4px;"></span> Available
+              {% else %}
+                <span class="status-dot wait" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--rust); margin-right: 4px;"></span> Waitlist
+              {% endif %}
+            </div>
+          </div>
+        </a>
+      {% empty %}
+        <div style="grid-column: 1/-1; text-align: center; color: var(--ink-3); padding: 48px 0;">
+          No works available in the catalog.
+        </div>
+      {% endfor %}
     </div>
-  </a>
-  {% endfor %}
+  </div>
 </div>
 {% endblock %}
