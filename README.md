@@ -1,8 +1,30 @@
 # LibraX
 
-A library management system built with Django: book catalog, physical rentals,
-reservations, fines, memberships, multiple branches and a digital library that
-searches Open Library, Google Books and Project Gutenberg.
+[![Tests](https://github.com/Wassim420/LibraX/actions/workflows/tests.yml/badge.svg)](https://github.com/Wassim420/LibraX/actions/workflows/tests.yml)
+
+A library management system for multi-branch libraries, built with Django. Members
+browse the catalog, borrow and reserve books, and pay fines. Staff manage loans,
+stock and memberships, and administrators follow it all in reports.
+
+![LibraX home page](docs/screenshots/home.png)
+
+## Features
+
+- **Catalog:** search, genre filters, sorting, authors, reviews and ratings
+- **Rentals:** request, approval, renewal and return, with automatic late fines
+- **Reservations:** a waiting list for books that are out
+- **Memberships:** plans with their own rental, download and access limits
+- **Branches:** stock per branch, copy tracking and transfer requests
+- **Digital library:** search Open Library, Google Books and Project Gutenberg
+- **Reports:** rentals, revenue, members and branches
+
+Online payment is simulated, and the reader for uploaded e-books is still a placeholder.
+
+| Catalog | My rentals | Admin dashboard |
+| --- | --- | --- |
+| ![Catalog](docs/screenshots/catalog.png) | ![My rentals](docs/screenshots/my-rentals.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+**Built with:** Python, Django 6, MySQL or SQLite, and plain HTML, CSS and JavaScript.
 
 ## Quick start
 
@@ -30,8 +52,47 @@ python manage.py runserver
 A superuser starts with the *Member* role. Change it to *Super Admin* at
 `/admin/` so the menus and redirects match.
 
-`python seed.py` creates sample branches and membership plans. Run it on an empty
-database only: **it deletes every existing branch, along with its copies and rentals.**
+## Commands
+
+Run these from `backend/`:
+
+| Command | What it does |
+| --- | --- |
+| `python manage.py seed_demo` | Adds demo branches, plans and books without changing existing records |
+| `python manage.py fetch_covers` | Downloads missing covers from Open Library |
+| `python manage.py add_sample_ebooks` | Attaches placeholder e-books, for development only |
+| `python manage.py update_overdue` | Marks late rentals as overdue and notifies members. Schedule it daily |
+
+## Project structure
+
+```text
+LibraX/
+├── .github/workflows/   Automatic tests
+├── docs/screenshots/    Images used in this README
+├── requirements.txt
+└── backend/
+    ├── manage.py
+    ├── .env.example     Configuration template
+    ├── backend/         Settings and main URLs
+    ├── accounts/        Users, roles, login and profiles
+    ├── catalog/         Books, authors and genres
+    ├── inventory/       Physical copies
+    ├── branches/        Branches and transfers
+    ├── rentals/         Loans, renewals and returns
+    ├── reservations/    Waiting list
+    ├── memberships/     Plans and subscriptions
+    ├── payments/        Payments, fines and invoices
+    ├── elibrary/        LibraX's own e-books
+    ├── digital/         Books from external APIs
+    ├── reviews/         Ratings and moderation
+    ├── notifications/   In-app messages
+    ├── reports/         Admin dashboard
+    ├── public/          Home and about pages
+    ├── templates/       HTML pages
+    ├── static/          CSS, icons and logo
+    ├── media/           Uploaded files and covers
+    └── tests/           Automated tests
+```
 
 ## Roles
 
@@ -41,15 +102,6 @@ database only: **it deletes every existing branch, along with its copies and ren
 | Librarian | Also manage books, copies, rentals, reservations, reviews and transfers |
 | Library Admin | Also manage staff, branches, payments and reports |
 | Super Admin | Also create branches and manage other super admins |
-
-## Daily job
-
-Schedule this once a day (cron or Windows Task Scheduler). It marks late rentals
-as overdue and notifies their members:
-
-```bash
-python manage.py update_overdue
-```
 
 ## Tests
 

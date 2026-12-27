@@ -10,7 +10,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 load_dotenv(BASE_DIR / '.env')
 
 # Development fallback only: production.py refuses to start without a real key.
-SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-development-only')
+SECRET_KEY = os.environ.get('SECRET_KEY') or 'django-insecure-development-only'
 
 ALLOWED_HOSTS = [
     host.strip()
