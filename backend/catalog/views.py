@@ -18,7 +18,7 @@ def catalog_browse_view(request):
     books = Book.objects.filter(is_active=True).prefetch_related('authors', 'genres')
 
     q = request.GET.get('q', '')
-    genre = request.GET.get('genre', '')
+    selected_genres = [int(g) for g in request.GET.getlist('genre') if g.isdecimal()]
     language = request.GET.get('language', '')
     format_type = request.GET.get('format_type', '')
     availability = request.GET.get('availability', '')
@@ -31,8 +31,8 @@ def catalog_browse_view(request):
             Q(isbn__icontains=q) |
             Q(description__icontains=q)
         ).distinct()
-    if genre:
-        books = books.filter(genres__id=genre)
+    if selected_genres:
+        books = books.filter(genres__id__in=selected_genres).distinct()
     if language:
         books = books.filter(language=language)
     if format_type:
@@ -42,8 +42,9 @@ def catalog_browse_view(request):
     elif availability == 'digital':
         books = books.filter(format_type__in=['digital', 'both'])
 
-    if sort:
-        books = books.order_by(sort)
+    if sort not in dict(form.fields['sort'].choices):
+        sort = '-created_at'
+    books = books.order_by(sort, 'pk')
 
     paginator = Paginator(books, 12)
     page = request.GET.get('page', 1)
@@ -51,9 +52,16 @@ def catalog_browse_view(request):
 
     genres = Genre.objects.annotate(count=Count('books')).order_by('-count')[:15]
 
+    query = request.GET.copy()
+    query.pop('page', None)
+
     context = {
         'books': books_page,
+        'page_obj': books_page,
         'form': form,
+        'selected_genres': selected_genres,
+        'sort': sort,
+        'query_string': query.urlencode(),
         'genres': genres,
         'total_results': paginator.count,
     }

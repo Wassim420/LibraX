@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.views.decorators.http import require_POST
 
 from .models import Review
 from .forms import ReviewForm
@@ -68,6 +69,7 @@ def review_moderation_view(request):
     return render(request, 'reviews/moderation.html', {'reviews': reviews})
 
 
+@require_POST
 @staff_required
 def toggle_review_approval(request, pk):
     review = get_object_or_404(Review, pk=pk)

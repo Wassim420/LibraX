@@ -1,10 +1,11 @@
 from django.shortcuts import render
 from django.db.models import Count, Sum, Q, Avg, F
 from django.utils import timezone
-from datetime import timedelta
+from datetime import datetime, timedelta
 from django.http import JsonResponse
 
 from accounts.decorators import admin_required, staff_required
+from accounts.params import int_param
 from accounts.models import CustomUser
 from catalog.models import Book, Genre
 from inventory.models import BookCopy
@@ -74,8 +75,8 @@ def dashboard_view(request):
 @admin_required
 def rental_report_view(request):
     """Rental analytics report."""
-    period = request.GET.get('period', '30')
-    days = int(period)
+    days = int_param(request.GET.get('period'), default=30, minimum=1, maximum=3650)
+    period = str(days)
     start_date = timezone.now() - timedelta(days=days)
 
     rentals = Rental.objects.filter(rental_date__gte=start_date)
@@ -112,11 +113,12 @@ def revenue_report_view(request):
     ).order_by('-total')
 
     monthly = []
+    today = timezone.localdate()
     for i in range(12):
-        month_start = (timezone.now().replace(day=1) - timedelta(days=30 * i)).replace(
-            hour=0, minute=0, second=0, microsecond=0
-        )
-        month_end = (month_start + timedelta(days=32)).replace(day=1)
+        # Count in whole months so every window starts on the 1st
+        index = today.year * 12 + today.month - 1 - i
+        month_start = timezone.make_aware(datetime(index // 12, index % 12 + 1, 1))
+        month_end = timezone.make_aware(datetime((index + 1) // 12, (index + 1) % 12 + 1, 1))
         total = payments.filter(
             completed_at__gte=month_start, completed_at__lt=month_end
         ).aggregate(total=Sum('amount'))['total'] or 0
@@ -156,10 +158,11 @@ def member_report_view(request):
 def branch_report_view(request):
     """Branch comparison report."""
     branches = Branch.objects.filter(is_active=True).annotate(
-        total_copies=Count('book_copies'),
-        available_count=Count('book_copies', filter=Q(book_copies__status='available')),
-        rented_count=Count('book_copies', filter=Q(book_copies__status='rented')),
-        rental_count=Count('book_copies__rentals'),
+        # distinct: joining rentals repeats each copy once per rental
+        total_copies=Count('book_copies', distinct=True),
+        available_count=Count('book_copies', filter=Q(book_copies__status='available'), distinct=True),
+        rented_count=Count('book_copies', filter=Q(book_copies__status='rented'), distinct=True),
+        rental_count=Count('book_copies__rentals', distinct=True),
     )
     context = {'branches': branches}
     return render(request, 'reports/branch_report.html', context)
@@ -169,7 +172,7 @@ def branch_report_view(request):
 def chart_data_api(request):
     """API endpoint for chart data."""
     chart_type = request.GET.get('type', 'rentals')
-    days = int(request.GET.get('days', 30))
+    days = int_param(request.GET.get('days'), default=30, minimum=1, maximum=366)
 
     if chart_type == 'rentals':
         data = []

@@ -114,6 +114,12 @@
     return "{% url 'digital:api_search' %}?" + params.toString();
   }
 
+  // Titles and authors come from external APIs, so never trust them as HTML
+  function escapeHtml(value) {
+    const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(value ?? '').replace(/[&<>"']/g, c => map[c]);
+  }
+
   function renderBooks(books, append = false) {
     const grid = document.getElementById('results-grid');
     if (!append) grid.innerHTML = '';
@@ -133,7 +139,7 @@
       card.style.color = 'inherit';
 
       const coverHtml = book.cover 
-        ? `<img src="${book.cover}" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--paper-edge);" loading="lazy">`
+        ? `<img src="${escapeHtml(book.cover)}" style="width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--paper-edge);" loading="lazy">`
         : `<div style="width: 100%; height: 100%; background: var(--paper-2); display: flex; align-items: center; justify-content: center; font-family: var(--serif); color: var(--ink-3); border-radius: var(--radius-sm); border: 1px solid var(--paper-edge); padding: 12px; text-align: center;">No Cover</div>`;
 
       card.innerHTML = `
@@ -141,10 +147,10 @@
           ${coverHtml}
         </div>
         <div class="meta" style="margin-top: 12px;">
-          <span class="api-badge ${book.source}">${book.source}</span>
-          <div class="t" style="font-family: var(--serif); font-size: 15px; font-weight: 500; line-height: 1.3; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${book.title}</div>
-          <div class="a" style="font-size: 13px; color: var(--ink-2);">${book.authors ? book.authors.join(', ') : 'Unknown'}</div>
-          ${book.subjects && book.subjects.length > 0 ? `<div style="font-size: 11px; color: var(--ink-3); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${book.subjects.slice(0,2).join(', ')}</div>` : ''}
+          <span class="api-badge ${escapeHtml(book.source)}">${escapeHtml(book.source)}</span>
+          <div class="t" style="font-family: var(--serif); font-size: 15px; font-weight: 500; line-height: 1.3; margin-bottom: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">${escapeHtml(book.title)}</div>
+          <div class="a" style="font-size: 13px; color: var(--ink-2);">${book.authors ? escapeHtml(book.authors.join(', ')) : 'Unknown'}</div>
+          ${book.subjects && book.subjects.length > 0 ? `<div style="font-size: 11px; color: var(--ink-3); margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(book.subjects.slice(0,2).join(', '))}</div>` : ''}
         </div>
       `;
       grid.appendChild(card);

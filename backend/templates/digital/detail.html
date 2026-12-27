@@ -51,7 +51,7 @@
       {% endif %}
       {% if book.description %}
         <div class="meta-item" style="border-bottom: 0; padding-bottom: 0;"><div class="l">Description</div></div>
-        <p style="font-size: 15px; line-height: 1.6; color: var(--ink-2); margin-top: 8px;">{{ book.description|safe }}</p>
+        <p style="font-size: 15px; line-height: 1.6; color: var(--ink-2); margin-top: 8px;">{{ book.description|striptags|linebreaksbr }}</p>
       {% endif %}
     </div>
   </div>
@@ -84,6 +84,7 @@
 </div>
 
 {% if request.user.is_authenticated %}
+{{ book.authors|default_if_none:""|json_script:"book-authors" }}
 <script>
 async function toggleBookmark() {
   const btn = document.getElementById('bookmark-btn');
@@ -101,7 +102,7 @@ async function toggleBookmark() {
         source: '{{ source|escapejs }}',
         title: '{{ book.title|escapejs }}',
         cover: '{{ book.cover|escapejs }}',
-        authors: {{ book.authors|safe|default:"[]" }},
+        authors: JSON.parse(document.getElementById('book-authors').textContent) || [],
         has_full_text: {% if book.has_full_text %}true{% else %}false{% endif %},
         read_url: '{{ book.read_url|escapejs }}'
       })

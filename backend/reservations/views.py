@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.views.decorators.http import require_POST
 from django.utils import timezone
 from datetime import timedelta
 
@@ -21,23 +22,33 @@ def reserve_book_view(request, book_id):
         messages.info(request, 'You already have a reservation for this book.')
         return redirect('catalog:book_detail', slug=book.slug)
 
+    from branches.models import Branch
+    branches = Branch.objects.filter(is_active=True)
+
     if request.method == 'POST':
-        branch_id = request.POST.get('branch')
+        branch_id = request.POST.get('branch', '')
+        branch = branches.filter(pk=branch_id).first() if branch_id.isdecimal() else None
         position = Reservation.objects.filter(
             book=book, status='waiting'
         ).count() + 1
 
-        Reservation.objects.create(
+        # One row per member and book, so a past reservation is reopened
+        Reservation.objects.update_or_create(
             user=request.user,
             book=book,
-            branch_id=branch_id if branch_id else None,
-            position_in_queue=position,
+            defaults={
+                'branch': branch,
+                'position_in_queue': position,
+                'status': Reservation.Status.WAITING,
+                'reserved_at': timezone.now(),
+                'notified_at': None,
+                'expires_at': None,
+                'fulfilled_at': None,
+            },
         )
         messages.success(request, f'Reservation placed! You are #{position} in queue.')
         return redirect('reservations:my_reservations')
 
-    from branches.models import Branch
-    branches = Branch.objects.filter(is_active=True)
     return render(request, 'reservations/reserve_form.html', {'book': book, 'branches': branches})
 
 
@@ -79,9 +90,10 @@ def reservation_admin_view(request):
     return render(request, 'reservations/admin_list.html', context)
 
 
+@require_POST
 @staff_required
 def fulfill_reservation_view(request, pk):
-    reservation = get_object_or_404(Reservation, pk=pk)
+    reservation = get_object_or_404(Reservation, pk=pk, status__in=['waiting', 'notified'])
     reservation.status = Reservation.Status.FULFILLED
     reservation.fulfilled_at = timezone.now()
     reservation.save()

@@ -52,7 +52,7 @@
           <div class="meta" style="margin-top: 10px;">
             <div class="t" style="font-family: var(--serif); font-size: 16px; font-weight: 500; line-height: 1.2;">{{ book.title }}</div>
             <div class="stars" style="margin-top: 6px; display: flex; align-items: center; gap: 4px;">
-              {% include "partials/stars.html" with value=book.rating_avg|default:4 size=11 %}
+              {% include "partials/stars.html" with value=book.average_rating size=11 %}
             </div>
             <div class="av" style="font-size: 12.5px; color: var(--ink-3); margin-top: 4px;">
               {% if book.available_copies > 0 %}

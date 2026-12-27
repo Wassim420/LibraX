@@ -71,7 +71,7 @@
       <div style="text-align: right; display: flex; gap: 8px; justify-content: flex-end;">
         <a href="{% url 'rentals:detail' pk=rental.pk %}" class="btn btn-sm btn-ghost">View</a>
         {% if rental.status == 'pending' %}
-          <a href="{% url 'rentals:approve' pk=rental.pk %}" class="btn btn-sm btn-primary">Approve</a>
+          <form method="post" action="{% url 'rentals:approve' pk=rental.pk %}" style="margin:0;display:inline;">{% csrf_token %}<button type="submit" class="btn btn-sm btn-primary">Approve</button></form>
         {% elif rental.status == 'active' or rental.status == 'overdue' %}
           <a href="{% url 'rentals:return' pk=rental.pk %}" class="btn btn-sm btn-secondary">Return</a>
         {% endif %}

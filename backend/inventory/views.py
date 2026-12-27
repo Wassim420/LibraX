@@ -23,7 +23,7 @@ def inventory_list_view(request):
             Q(barcode__icontains=q) |
             Q(shelf_location__icontains=q)
         )
-    if branch:
+    if branch.isdecimal():
         copies = copies.filter(branch_id=branch)
     if status:
         copies = copies.filter(status=status)

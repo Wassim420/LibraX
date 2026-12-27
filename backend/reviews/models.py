@@ -1,4 +1,6 @@
 from django.db import models
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.conf import settings
 from django.core.validators import MinValueValidator, MaxValueValidator
 
@@ -31,3 +33,8 @@ class Review(models.Model):
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
         self.book.update_rating()
+
+
+@receiver(post_delete, sender=Review)
+def refresh_rating_after_delete(sender, instance, **kwargs):
+    instance.book.update_rating()

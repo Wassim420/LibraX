@@ -31,6 +31,10 @@
 
       <form method="POST" action="{% url 'accounts:login' %}">
         {% csrf_token %}
+        {% if request.GET.next or request.POST.next %}<input type="hidden" name="next" value="{{ request.POST.next|default:request.GET.next }}" />{% endif %}
+        {% for error in form.non_field_errors %}
+          <div role="alert" style="padding: 12px; margin-bottom: 24px; border-radius: var(--radius-card); font-size: 14px; font-weight: 500; background: var(--rust); color: var(--paper);">{{ error }}</div>
+        {% endfor %}
         <div class="field">
           <label for="username">Email or Username</label>
           <input type="text" id="username" name="username" placeholder="hello@example.com" required autocomplete="username" />

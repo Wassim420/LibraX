@@ -35,7 +35,7 @@
       <h3 class="book-title">{{ book.title }}</h3>
       <p class="book-author">{{ book.authors_display|default:"Unknown" }}</p>
       <div class="book-footer">
-        <span class="book-tag">{{ book.digital_book.file_format|upper }}</span>
+        <span class="book-tag">{{ book.digital_version.file_format|upper }}</span>
         <a class="book-read-link" href="{% url 'catalog:book_detail' slug=book.slug %}">View Record &#8594;</a>
       </div>
     </div>

@@ -19,8 +19,8 @@
       {% else %}
         <button class="topnav-iconbtn" title="Notifications" onclick="location.href='{% url 'notifications:list' %}'">
           {% include "partials/icon.html" with name="bell" width="16" height="16" %}
-          {% if request.user.unread_notifications_count > 0 %}
-            <span class="topnav-badge mono">{{ request.user.unread_notifications_count }}</span>
+          {% if unread_notifications_count > 0 %}
+            <span class="topnav-badge mono">{{ unread_notifications_count }}</span>
           {% endif %}
         </button>
         <a href="{% url 'accounts:profile' %}" class="topnav-profile">
@@ -31,9 +31,9 @@
           </span>
           {% include "partials/icon.html" with name="chevronD" width="11" height="11" %}
         </a>
-        <a href="{% url 'accounts:logout' %}" class="topnav-iconbtn" title="Sign out" style="color: var(--ink-3); margin-left: 8px;">
+        <form method="post" action="{% url 'accounts:logout' %}" style="margin:0;display:inline;">{% csrf_token %}<button type="submit" class="topnav-iconbtn" title="Sign out" style="color: var(--ink-3); margin-left: 8px;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-        </a>
+        </button></form>
       {% endif %}
     </div>
   </div>

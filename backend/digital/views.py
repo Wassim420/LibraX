@@ -1,4 +1,5 @@
-from django.http import JsonResponse
+from django.conf import settings
+from django.http import Http404, JsonResponse
 from django.shortcuts import render, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from .api_clients import UnifiedSearch
@@ -101,12 +102,10 @@ def book_detail_view(request, source, book_id):
 
 def read_gutenberg_view(request, book_id):
     """Fetch full text from Gutenberg and render reader."""
-    text_url = f"https://gutendex.com/books/{book_id}" 
-    # Wait, the user specified RapidAPI /text endpoint or Gutenberg text
-    # Actually, Gutenberg texts are available at https://www.gutenberg.org/files/{id}/{id}-0.txt
-    
+    if not book_id.isdecimal():
+        raise Http404("Invalid Gutenberg book id.")
+
     try:
-        # Fallback to direct gutenberg txt
         response = requests.get(f"https://www.gutenberg.org/cache/epub/{book_id}/pg{book_id}.txt", timeout=5)
         response.raise_for_status()
         text_content = response.text

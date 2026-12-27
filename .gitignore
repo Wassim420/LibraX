@@ -11,6 +11,10 @@ db.sqlite3
 db.sqlite3-journal
 media/
 
+# Secrets and build output
+.env
+staticfiles/
+
 # Virtual Environment
 myenv/
 venv/

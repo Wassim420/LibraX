@@ -1,8 +1,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.utils import timezone
+from django.db import transaction
 from django.db.models import Q, Count
+from django.views.decorators.http import require_POST
 from django.core.paginator import Paginator
 from datetime import timedelta
 
@@ -11,6 +14,7 @@ from .forms import RentalCreateForm, RentalReturnForm
 from inventory.models import BookCopy
 from accounts.decorators import staff_required
 from accounts.models import ActivityLog
+from payments.services import sync_fine_payment
 
 
 @staff_required
@@ -109,14 +113,18 @@ def rental_detail_view(request, pk):
         'rental': rental,
         'renewals': renewals,
         'return_report': return_report,
-        'calculated_fine': rental.calculate_fine(),
+        'calculated_fine': rental.current_fine,
     }
     return render(request, 'rentals/rental_detail.html', context)
 
 
+@require_POST
 @staff_required
+@transaction.atomic
 def rental_approve_view(request, pk):
-    rental = get_object_or_404(Rental, pk=pk, status=Rental.Status.PENDING)
+    rental = get_object_or_404(
+        Rental.objects.select_for_update(), pk=pk, status=Rental.Status.PENDING
+    )
     
     membership = getattr(rental.member, 'active_membership', None)
     if membership:
@@ -138,9 +146,10 @@ def rental_approve_view(request, pk):
 
 
 @staff_required
+@transaction.atomic
 def rental_return_view(request, pk):
     """Process a book return."""
-    rental = get_object_or_404(Rental, pk=pk)
+    rental = get_object_or_404(Rental.objects.select_for_update(), pk=pk)
     if rental.status in [Rental.Status.RETURNED, Rental.Status.CANCELLED]:
         messages.error(request, 'This rental is already completed.')
         return redirect('rentals:detail', pk=pk)
@@ -154,9 +163,14 @@ def rental_return_view(request, pk):
             return_report.save()
 
             # Update rental
+            # The late fine must be worked out before the status changes:
+            # a returned rental is no longer overdue.
+            late_fine = rental.calculate_fine()
             rental.status = Rental.Status.RETURNED
             rental.return_date = timezone.now()
-            rental.fine_amount = rental.calculate_fine() + return_report.damage_fee
+            rental.fine_amount = late_fine + return_report.damage_fee
+            outstanding = sync_fine_payment(rental, rental.fine_amount)
+            rental.fine_paid = rental.fine_amount > 0 and outstanding is None
             rental.save()
 
             # Update book copy
@@ -192,10 +206,19 @@ def rental_return_view(request, pk):
 def rental_renew_view(request, pk):
     """Renew a rental (extend due date)."""
     rental = get_object_or_404(Rental, pk=pk)
+    is_staff = request.user.is_staff_user or request.user.is_superuser
+    if rental.member != request.user and not is_staff:
+        raise PermissionDenied("You can only renew your own rentals.")
+
+    def back():
+        # The detail page is staff-only
+        if is_staff:
+            return redirect('rentals:detail', pk=pk)
+        return redirect('rentals:my_rentals')
 
     if not rental.can_renew():
         messages.error(request, 'This rental cannot be renewed.')
-        return redirect('rentals:detail', pk=pk)
+        return back()
 
     if request.method == 'POST':
         config = RentalConfig.objects.filter(
@@ -225,7 +248,7 @@ def rental_renew_view(request, pk):
             description=f'Renewed rental for "{rental.book_copy.book.title}"',
         )
         messages.success(request, f'Rental renewed until {rental.due_date}!')
-        return redirect('rentals:detail', pk=pk)
+        return back()
 
     return render(request, 'rentals/rental_renew_confirm.html', {'rental': rental})
 
@@ -241,15 +264,22 @@ def my_rentals_view(request):
 
     context = {
         'active_rentals': active,
+        'pending_rentals': rentals.filter(status='pending'),
         'history': history,
     }
     return render(request, 'rentals/my_rentals.html', context)
 
 
 @login_required
+@transaction.atomic
 def rental_request_view(request, copy_id):
     """Member requests to rent a specific book copy."""
-    copy = get_object_or_404(BookCopy, pk=copy_id, status='available')
+    copy = get_object_or_404(
+        BookCopy.objects.select_for_update(), pk=copy_id, status='available'
+    )
+    if not copy.book.can_user_access(request.user):
+        messages.error(request, 'Your membership does not include this book.')
+        return redirect('catalog:book_detail', slug=copy.book.slug)
 
     config = RentalConfig.objects.filter(
         branch=copy.branch

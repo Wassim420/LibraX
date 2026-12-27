@@ -31,12 +31,7 @@
         <div>
           <div style="font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px;">Renewals</div>
           <div style="display: flex; align-items: center;">
-            {% for i in "12" %}
-              <span style="width: 14px; height: 4px; background: {% if forloop.counter <= rental.renewal_count %}var(--paper-3){% else %}var(--primary){% endif %}; border-radius: 2px; margin-right: 4px;"></span>
-            {% endfor %}
-            <span style="font-size: 11px; color: var(--ink-3); margin-left: 6px;">
-              {% if rental.renewal_count >= 2 %}0 left{% else %}{{ 2|add:"-"|add:rental.renewal_count }} left{% endif %}
-            </span>
+            <span style="font-size: 11px; color: var(--ink-3);">{{ rental.renewals_left }} left</span>
           </div>
         </div>
         <div style="display: flex; gap: 6px; justify-content: flex-end;">
@@ -57,6 +52,31 @@
     {% endfor %}
   </div>
 </div>
+
+{% if pending_rentals %}
+<div class="panel" style="margin-top: 32px;">
+  <div class="panel-h">
+    <h2>Awaiting approval</h2>
+  </div>
+  <div class="panel-body">
+    {% for rental in pending_rentals %}
+      <div class="rental-row" style="grid-template-columns: 50px 1fr 180px;">
+        <div style="width: 40px;">
+          {% include "partials/book_cover.html" with book=rental.book_copy.book size="xs" %}
+        </div>
+        <div>
+          <div class="info-t" style="font-size: 14px;">{{ rental.book_copy.book.title }}</div>
+          <div class="info-a">{{ rental.book_copy.branch.name }}</div>
+        </div>
+        <div class="due">
+          <span class="due-l">Requested</span>
+          <span style="font-size: 13px;">{{ rental.rental_date|date:"M d, Y" }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
 
 <div class="panel" style="margin-top: 32px;">
   <div class="panel-h">

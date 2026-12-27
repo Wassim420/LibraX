@@ -6,6 +6,8 @@ from django.db.models import Q, Count, Sum
 from django.utils import timezone
 from django.core.paginator import Paginator
 from django.http import JsonResponse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from .models import CustomUser, Profile, ActivityLog
 from .forms import RegistrationForm, LoginForm, ProfileUpdateForm, StaffCreationForm, MemberSearchForm
@@ -16,8 +18,11 @@ from .decorators import staff_required, admin_required, super_admin_required
 
 def get_home_url(user):
     """Helper to determine the correct home page based on user role."""
-    if hasattr(user, 'role') and user.role in ['super_admin', 'library_admin', 'librarian']:
+    if user.role in ['super_admin', 'library_admin']:
         return 'reports:dashboard'
+    if user.role == 'librarian':
+        # The reports dashboard is admin-only
+        return 'rentals:list'
     return 'accounts:profile'
 
 def register_view(request):
@@ -27,7 +32,7 @@ def register_view(request):
         form = RegistrationForm(request.POST)
         if form.is_valid():
             user = form.save()
-            login(request, user)
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
             messages.success(request, f'Welcome to LibraX, {user.first_name}! Your account has been created.')
             return redirect(get_home_url(user))
     else:
@@ -49,8 +54,10 @@ def login_view(request):
                 ip_address=request.META.get('REMOTE_ADDR'),
             )
             messages.success(request, f'Welcome back, {user.first_name}!')
-            next_url = request.GET.get('next')
-            if not next_url:
+            next_url = request.POST.get('next') or request.GET.get('next')
+            if not url_has_allowed_host_and_scheme(
+                next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+            ):
                 next_url = get_home_url(user)
             return redirect(next_url)
     else:
@@ -58,6 +65,7 @@ def login_view(request):
     return render(request, 'accounts/login.html', {'form': form})
 
 
+@require_POST
 def logout_view(request):
     if request.user.is_authenticated:
         ActivityLog.objects.create(
@@ -167,9 +175,17 @@ def staff_create_view(request):
     return render(request, 'accounts/staff_create.html', {'form': form})
 
 
+@require_POST
 @admin_required
 def toggle_member_status(request, pk):
     member = get_object_or_404(CustomUser, pk=pk)
+    if member == request.user:
+        messages.error(request, 'You cannot deactivate your own account.')
+        return redirect('accounts:member_detail', pk=pk)
+    target_is_super = member.is_super_admin or member.is_superuser
+    if target_is_super and not (request.user.is_super_admin or request.user.is_superuser):
+        messages.error(request, 'Only a super admin can change a super admin account.')
+        return redirect('accounts:member_detail', pk=pk)
     member.is_active = not member.is_active
     member.save()
     status = 'activated' if member.is_active else 'deactivated'

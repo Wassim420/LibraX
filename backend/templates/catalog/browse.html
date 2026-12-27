@@ -28,7 +28,7 @@
         <div style="display: flex; flex-direction: column; gap: 8px;">
           {% for genre in genres|default:"" %}
           <label class="checkbox">
-            <input type="checkbox" name="genre" value="{{ genre.id }}" {% if genre.id|stringformat:"s" in request.GET.genre %}checked{% endif %} onchange="document.getElementById('filter-form').submit();" />
+            <input type="checkbox" name="genre" value="{{ genre.id }}" {% if genre.id in selected_genres %}checked{% endif %} onchange="document.getElementById('filter-form').submit();" />
             <span class="box"></span>
             <span>{{ genre.name }}</span>
           </label>
@@ -48,10 +48,10 @@
       <div class="toolbar-actions">
         <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2);">
           Sort by:
-          <select style="background: transparent; border: 0; font-family: var(--ui); font-size: 13px; font-weight: 500; cursor: pointer;">
-            <option>Relevance</option>
-            <option>Title (A-Z)</option>
-            <option>Rating (High to Low)</option>
+          <select name="sort" form="filter-form" aria-label="Sort by" onchange="this.form.submit();" style="background: transparent; border: 0; font-family: var(--ui); font-size: 13px; font-weight: 500; cursor: pointer;">
+            {% for value, label in form.fields.sort.choices %}
+            <option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
           </select>
         </div>
       </div>
@@ -67,7 +67,7 @@
             <div class="t" style="font-family: var(--serif); font-size: 16px; font-weight: 500; line-height: 1.2;">{{ book.title }}</div>
             <div class="a" style="font-size: 12.5px; color: var(--ink-3); margin-top: 2px;">{{ book.authors_display|default:"Unknown Author" }}</div>
             <div class="stars" style="margin-top: 4px; display: flex; align-items: center; gap: 4px;">
-              {% include "partials/stars.html" with value=book.rating_avg|default:4 size=11 %}
+              {% include "partials/stars.html" with value=book.average_rating size=11 %}
             </div>
           </div>
         </a>
@@ -81,11 +81,11 @@
     {% if page_obj.has_other_pages %}
     <div style="display: flex; justify-content: center; gap: 8px; margin-top: 48px; border-top: 1px solid var(--paper-edge); padding-top: 32px;">
       {% if page_obj.has_previous %}
-        <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-ghost">Previous</a>
+        <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" class="btn btn-ghost">Previous</a>
       {% endif %}
       <span style="display: flex; align-items: center; font-size: 14px; font-family: var(--mono);">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
       {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}" class="btn btn-ghost">Next</a>
+        <a href="?{% if query_string %}{{ query_string }}&amp;{% endif %}page={{ page_obj.next_page_number }}" class="btn btn-ghost">Next</a>
       {% endif %}
     </div>
     {% endif %}

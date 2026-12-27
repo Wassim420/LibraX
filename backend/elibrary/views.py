@@ -3,7 +3,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse, FileResponse
 from django.utils import timezone
-from django.db.models import Count, Avg
+from django.db.models import Count, Avg, F
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from .models import ReadingSession, Bookmark, DownloadLog, ReadingList
 from catalog.models import Book, DigitalBook
@@ -34,6 +36,9 @@ def elibrary_home_view(request):
 def reader_view(request, book_id):
     """Online book reader."""
     digital_book = get_object_or_404(DigitalBook.objects.select_related('book'), book_id=book_id)
+    if not digital_book.book.can_user_access(request.user):
+        messages.error(request, 'Your membership does not include this book.')
+        return redirect('catalog:book_detail', slug=digital_book.book.slug)
 
     session, created = ReadingSession.objects.get_or_create(
         user=request.user,
@@ -86,15 +91,22 @@ def download_book_view(request, book_id):
     """Download a digital book file."""
     digital_book = get_object_or_404(DigitalBook, book_id=book_id)
 
-    # Check download quota
-    membership = request.user.active_membership
-    if membership:
-        plan = membership.plan
+    if not digital_book.book.can_user_access(request.user):
+        messages.error(request, 'Your membership does not include this book.')
+        return redirect('catalog:book_detail', slug=digital_book.book.slug)
+
+    # Check download quota (0 means the plan includes no downloads)
+    if not (request.user.is_staff_user or request.user.is_superuser):
+        membership = request.user.active_membership
+        limit = membership.plan.max_downloads_per_month if membership else 0
+        if limit == 0:
+            messages.error(request, 'Downloads are not included in your membership.')
+            return redirect('memberships:plans')
         month_start = timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         downloads_this_month = DownloadLog.objects.filter(
             user=request.user, downloaded_at__gte=month_start
         ).count()
-        if plan.max_downloads_per_month > 0 and downloads_this_month >= plan.max_downloads_per_month:
+        if downloads_this_month >= limit:
             messages.error(request, 'You have reached your monthly download limit.')
             return redirect('elibrary:home')
 
@@ -103,8 +115,7 @@ def download_book_view(request, book_id):
         digital_book=digital_book,
         ip_address=request.META.get('REMOTE_ADDR'),
     )
-    digital_book.total_downloads += 1
-    digital_book.save()
+    DigitalBook.objects.filter(pk=digital_book.pk).update(total_downloads=F('total_downloads') + 1)
 
     return FileResponse(
         digital_book.file.open('rb'),
@@ -132,6 +143,7 @@ def reading_history_view(request):
     return render(request, 'elibrary/history.html', context)
 
 
+@require_POST
 @login_required
 def toggle_reading_list(request, book_id):
     """Add/remove book from reading list."""
@@ -142,4 +154,7 @@ def toggle_reading_list(request, book_id):
         messages.info(request, f'"{book.title}" removed from your reading list.')
     else:
         messages.success(request, f'"{book.title}" added to your reading list!')
-    return redirect(request.META.get('HTTP_REFERER', 'catalog:browse'))
+    referer = request.META.get('HTTP_REFERER')
+    if url_has_allowed_host_and_scheme(referer, allowed_hosts={request.get_host()}):
+        return redirect(referer)
+    return redirect('catalog:browse')

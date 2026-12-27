@@ -69,7 +69,8 @@ class Rental(models.Model):
 
     @property
     def is_overdue(self):
-        if self.status == self.Status.RETURNED:
+        # Only books that are actually out can be late (not pending or cancelled)
+        if self.status not in [self.Status.ACTIVE, self.Status.OVERDUE]:
             return False
         return timezone.now().date() > self.due_date
 
@@ -98,14 +99,25 @@ class Rental(models.Model):
         overdue_days = max(self.days_overdue - grace, 0)
         return fine_per_day * overdue_days
 
-    def can_renew(self):
+    @property
+    def current_fine(self):
+        """Final fine once returned, otherwise what has built up so far."""
+        if self.status == self.Status.RETURNED:
+            return self.fine_amount
+        return self.calculate_fine()
+
+    @property
+    def renewals_left(self):
         config = RentalConfig.objects.filter(
             branch=self.book_copy.branch
         ).first() or RentalConfig.objects.filter(branch=None).first()
         max_renewals = config.max_renewals if config else 2
+        return max(max_renewals - self.renewals_count, 0)
+
+    def can_renew(self):
         return (
             self.status == self.Status.ACTIVE and
-            self.renewals_count < max_renewals and
+            self.renewals_left > 0 and
             not self.is_overdue
         )
 

@@ -3,8 +3,10 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
 from django.core.paginator import Paginator
+from django.views.decorators.http import require_POST
 
 from .models import Payment, Invoice
+from .services import sync_fine_payment
 from accounts.decorators import staff_required, admin_required
 
 
@@ -76,26 +78,15 @@ def payment_admin_view(request):
     return render(request, 'payments/admin_list.html', context)
 
 
+@require_POST
 @staff_required
 def create_fine_payment(request, rental_id):
     """Create a fine payment for a rental."""
     from rentals.models import Rental
     rental = get_object_or_404(Rental, pk=rental_id)
-    fine = rental.calculate_fine()
-    if fine <= 0:
-        messages.info(request, 'No fine for this rental.')
-        return redirect('rentals:detail', pk=rental_id)
-
-    payment, created = Payment.objects.get_or_create(
-        user=rental.member,
-        related_rental=rental,
-        payment_type='fine',
-        status='pending',
-        defaults={'amount': fine, 'description': f'Late fine for: {rental.book_copy.book.title}'}
-    )
-    if not created:
-        payment.amount = fine
-        payment.save()
-
-    messages.success(request, f'Fine of {fine} MAD created for {rental.member.get_full_name()}.')
+    payment = sync_fine_payment(rental, rental.current_fine)
+    if payment is None:
+        messages.info(request, 'Nothing is owed for this rental.')
+    else:
+        messages.success(request, f'Fine of {payment.amount} MAD created for {rental.member.get_full_name()}.')
     return redirect('rentals:detail', pk=rental_id)

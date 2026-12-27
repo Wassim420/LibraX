@@ -3,6 +3,7 @@ from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse
 from django.utils import timezone
 
+from accounts.params import int_param
 from .models import Notification, NotificationPreference
 
 
@@ -46,7 +47,9 @@ def notification_preferences_view(request):
         prefs.email_reservation = request.POST.get('email_reservation') == 'on'
         prefs.email_membership = request.POST.get('email_membership') == 'on'
         prefs.in_app_enabled = request.POST.get('in_app_enabled') == 'on'
-        prefs.reminder_days_before_due = int(request.POST.get('reminder_days', 3))
+        prefs.reminder_days_before_due = int_param(
+            request.POST.get('reminder_days'), default=3, maximum=60
+        )
         prefs.save()
         return redirect('notifications:preferences')
     return render(request, 'notifications/preferences.html', {'prefs': prefs})

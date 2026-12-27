@@ -28,6 +28,12 @@ class RegistrationForm(UserCreationForm):
         self.fields['password1'].widget.attrs.update({'class': 'form-input', 'placeholder': 'Password'})
         self.fields['password2'].widget.attrs.update({'class': 'form-input', 'placeholder': 'Confirm Password'})
 
+    def clean_email(self):
+        email = self.cleaned_data['email']
+        if CustomUser.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
+
     def save(self, commit=True):
         user = super().save(commit=False)
         user.role = CustomUser.Role.MEMBER

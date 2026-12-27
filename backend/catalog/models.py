@@ -235,13 +235,16 @@ class Book(models.Model):
         return self.copies.filter(status='available').count()
 
     def update_rating(self):
-        from reviews.models import Review
-        reviews = Review.objects.filter(book=self, is_approved=True)
-        if reviews.exists():
-            from django.db.models import Avg
-            self.average_rating = reviews.aggregate(avg=Avg('rating'))['avg'] or 0
-            self.total_ratings = reviews.count()
-            self.save(update_fields=['average_rating', 'total_ratings'])
+        from django.db.models import Avg, Count
+        stats = self.reviews.filter(is_approved=True).aggregate(
+            avg=Avg('rating'), total=Count('id')
+        )
+        self.average_rating = round(stats['avg'] or 0, 2)
+        self.total_ratings = stats['total']
+        # update() rather than save(): the book may be mid-deletion
+        Book.objects.filter(pk=self.pk).update(
+            average_rating=self.average_rating, total_ratings=self.total_ratings
+        )
 
 
 class DigitalBook(models.Model):
